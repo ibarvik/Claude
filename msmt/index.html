@@ -1,0 +1,511 @@
+<title>MŠMT Research Projects</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column with a fixed contents rail on wide screens; summary → calls → money → who → explorers → sources */
+:root{
+  --bg:#fafbfa; --surface:#ffffff; --fg:#13191a; --fg2:#4a5557; --muted:#788486;
+  --rule:#e1e6e6; --grid:#ebefef; --accent:#2a78d6; --accent-soft:#2a78d61f; --bar2:#c7cfd0;
+  --display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#c98500;--s5:#d55181;--s6:#008300;--s7:#6250d6;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131617; --surface:#1a1e1f; --fg:#edf1f1; --fg2:#b6bfc0; --muted:#879294;
+  --rule:#2b3133; --grid:#242a2c; --accent:#3987e5; --accent-soft:#3987e526; --bar2:#4a5254;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#2f9e2f;--s7:#9085e9; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131617; --surface:#1a1e1f; --fg:#edf1f1; --fg2:#b6bfc0; --muted:#879294;
+  --rule:#2b3133; --grid:#242a2c; --accent:#3987e5; --accent-soft:#3987e526; --bar2:#4a5254;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#2f9e2f;--s7:#9085e9; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:grid;gap:40px}
+header{display:grid;gap:12px}
+.eyebrow{font:500 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 clamp(28px,5vw,42px)/1.12 var(--display);margin:0;text-wrap:balance}
+h2{font:600 22px/1.25 var(--display);margin:0;text-wrap:balance}
+h3{font:600 17px/1.3 var(--body);margin:10px 0 0;color:var(--fg)}
+p{margin:0;max-width:66ch;color:var(--fg2)}
+.lede{font-size:18px;color:var(--fg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.stat{background:var(--surface);padding:16px 18px;display:grid;gap:4px;align-content:start}
+.stat b{font:500 30px/1.1 var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+.stat span{font-size:13px;color:var(--fg2)}
+section{display:grid;gap:14px;min-width:0}
+.chart{position:relative;background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px 8px 6px;min-width:0}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart svg text{font-family:var(--body)}
+.legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--fg2);padding:0 10px 6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);font:400 13px/1.4 var(--body);padding:8px 10px;border-radius:5px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));opacity:0;transition:opacity .12s;z-index:3}
+.tip b{font-family:var(--mono);font-weight:500}
+.tip.on{opacity:1}
+.note{font-size:13px;color:var(--muted)}
+a{color:var(--accent)} a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ul.pts{margin:0;padding-left:1.2em;display:grid;gap:10px;max-width:68ch;color:var(--fg2)} ul.pts strong{color:var(--fg)}
+ol.findings{margin:0;padding-left:1.3em;display:grid;gap:12px;max-width:68ch}
+ol.findings li{color:var(--fg2)} ol.findings li strong{color:var(--fg);font-weight:600}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap;color:var(--fg)}
+th:first-child,td:first-child{text-align:left}
+thead th{font:500 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--bg);position:sticky;top:0}
+td.l,th.l{text-align:left;white-space:normal}
+td.m{font-family:var(--mono)}
+td .sub{display:block;font-size:11px;color:var(--muted)}
+td.wide{min-width:240px;max-width:420px;white-space:normal}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+.bar-cell{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.bar-cell i{display:inline-block;height:8px;border-radius:2px;background:var(--accent);opacity:.8}
+.ux-controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{font:500 13px/1 var(--body);padding:9px 12px;border:0;background:transparent;color:var(--fg2);cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button.on{background:var(--accent);color:#fff}
+.seg button:focus-visible,.btn:focus-visible,.fld input:focus-visible,.fld select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fld{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.fld input,.fld select{font:400 14px/1.2 var(--body);padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--surface);color:var(--fg);min-width:0;max-width:100%}
+.fld input{width:240px}
+.btn{font:500 13px/1 var(--body);padding:9px 14px;border:1px solid var(--rule);border-radius:6px;background:var(--surface);color:var(--fg);cursor:pointer}
+.ux-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+table.ux tbody tr{cursor:pointer}
+table.ux tbody tr:hover td{background:var(--grid)}
+table.ux tbody tr.sel td:first-child{box-shadow:inset 4px 0 0 var(--selc)}
+table.ux td.h{text-align:center;min-width:34px;font-family:var(--mono)}
+table.ux td.z{color:var(--muted)}
+table.ux td.tot{font-family:var(--mono);font-weight:600}
+.pill{display:inline-block;font:500 10px/1 var(--mono);padding:3px 5px;border-radius:3px;margin-left:6px;vertical-align:1px;background:var(--grid);color:var(--fg2)}
+.toc{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px 18px;font-size:14px}
+.toc-h{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.toc ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.toc>ol{columns:2 15rem;column-gap:28px;display:block}
+.toc>ol>li{break-inside:avoid;padding:2px 0}
+.toc a{color:var(--fg2);text-decoration:none;display:block;padding:2px 6px;margin-left:-6px;border-radius:4px;border-left:2px solid transparent}
+.toc a:hover{color:var(--fg);background:var(--bg)}
+.toc a[aria-current="true"]{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft)}
+section[id],h3[id]{scroll-margin-top:24px}
+html{scroll-behavior:smooth}
+@media (min-width:900px){
+  #toc{position:fixed;top:calc(24px + env(safe-area-inset-top, 0px));left:max(16px, calc(50% - 430px - 252px));width:220px;max-height:calc(100vh - 48px);overflow-y:auto;padding:12px 10px 12px 14px;font-size:13px;z-index:4}
+  #toc>ol{columns:auto;display:grid}
+}
+@media (min-width:900px) and (max-width:1399px){.wrap{margin-left:252px;margin-right:auto}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.two h4{margin:0 0 4px 8px;font:600 14px/1.3 var(--body);color:var(--fg)}
+ul.src{margin:0;padding-left:1.2em;font-size:13px;color:var(--fg2);display:grid;gap:4px}
+.loading{font-size:13px;color:var(--muted);padding:10px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tip{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Ministerstvo školství, mládeže a tělovýchovy · R&amp;D projects · start years 2016–2026</div>
+    <h1>Where MŠMT's project money for research goes</h1>
+    <p class="lede">The Ministry of Education, Youth and Sports funded 3,087 research projects that started between 2016 and 2026, with about CZK 119 billion of public support. Six in ten crowns went through EU operational programmes and another fifth to large research infrastructures. The competitive bilateral grants of INTER-EXCELLENCE got 4.6%, and their success rate has roughly halved since 2019.</p>
+  </header>
+
+  <div class="stats" role="list">
+    <div class="stat" role="listitem"><b>3,087</b><span>MŠMT projects starting 2016–2026 recorded in the national register (CEP)</span></div>
+    <div class="stat" role="listitem"><b>CZK 119 bn</b><span>public support over their lifetimes, Czech and EU money together</span></div>
+    <div class="stat" role="listitem"><b>63%</b><span>of it through the operational programmes OP VVV and OP JAK; 20% to large research infrastructures</span></div>
+    <div class="stat" role="listitem"><b>30% → 17%</b><span>INTER-EXCELLENCE success rate, 2017–2019 calls vs 2022–2025 calls</span></div>
+  </div>
+
+  <nav class="toc" id="toc" aria-label="Contents">
+    <div class="toc-h">Contents</div>
+    <ol>
+      <li><a href="#success">Success rates in MŠMT calls</a></li>
+      <li><a href="#calls">All evaluated calls</a></li>
+      <li><a href="#portfolio">New projects per year</a></li>
+      <li><a href="#spending">Support of running projects</a></li>
+      <li><a href="#programmes">Programmes</a></li>
+      <li><a href="#applicants">Universities, CAS and others</a></li>
+      <li><a href="#regions">Regions</a></li>
+      <li><a href="#fields">Fields of science</a></li>
+      <li><a href="#units">Faculties and institutes</a></li>
+      <li><a href="#projects">Project finder</a></li>
+      <li><a href="#people">Investigators</a></li>
+      <li><a href="#findings">What the data shows</a></li>
+      <li><a href="#sources">Data and sources</a></li>
+    </ol>
+  </nav>
+
+  <section id="success">
+    <h2>INTER-EXCELLENCE got much harder to win</h2>
+    <p>Share of submitted proposals that were funded, by the year of the call. INTER-EXCELLENCE (2016–2021 calls, programme LT) and its successor INTER-EXCELLENCE II (from 2021, LU) are MŠMT's main open competitions. They pay the Czech side of international research cooperation. The other subprogrammes (INTER-COST, INTER-EUREKA, INTER-INFORM, INTER-TRANSFER, INTER-VECTOR) are shown together.</p>
+    <div class="chart" id="c1">
+      <div class="legend"><span><i style="background:var(--s1)"></i>INTER-EXCELLENCE, all calls</span><span><i style="background:var(--s2)"></i>INTER-ACTION (bilateral, mostly USA)</span><span><i style="background:var(--s3)"></i>Other subprogrammes</span></div>
+      <div class="tip" id="t1"></div>
+    </div>
+    <div class="chart" id="c2">
+      <div class="legend"><span><i style="background:var(--bar2)"></i>Proposals submitted</span><span><i style="background:var(--accent)"></i>Projects funded</span></div>
+      <div class="tip" id="t2"></div>
+    </div>
+    <ul class="pts">
+      <li><strong>The big drop came with INTER-EXCELLENCE II.</strong> The 2017–2019 calls funded 30–33% of proposals. Since 2022 every year has been between 16% and 19%. Proposal numbers stayed in the same range (330–590 a year), so the drop reflects fewer funded projects, about 60–90 a year instead of 120–180.</li>
+      <li><strong>INTER-ACTION is the hardest subprogramme.</strong> Over all calls it funded 377 of 2,189 proposals (17%). The US calls (LTAUSA, LUAUS) draw about 200 proposals each and fund 30–56; the 2025 call funded 29 of 211 (14%). INTER-COST, INTER-EUREKA, INTER-INFORM, INTER-TRANSFER and INTER-VECTOR each funded 40–49% of their proposals overall.</li>
+      <li><strong>INTER-COST halved too.</strong> In the 2016 and 2018 calls it funded 58–62% of proposals. In the LUC23–LUC25 calls it funded 26–33%.</li>
+      <li><strong>Small years are small calls.</strong> 2016 (one China call), 2020 and 2021 (no US call; in 2021 only one EUREKA call) have high rates because only the friendlier subprogrammes were open. Read them with the counts in the second chart.</li>
+      <li><strong>ERC CZ is not a competition in the same sense.</strong> It funds projects that the European Research Council rated excellent but could not pay for. Its calls fund 65–100% of proposals (19 of 29 in 2023, 16 of 18 in 2026). It appears in the table below but not in the chart.</li>
+    </ul>
+    <p class="note">Success rate = projects funded ÷ proposals received (doručené návrhy), from the register of public calls (VES) in IS VaVaI. Proposals evaluated are usually 2–10% fewer; the table gives both. Year = competition year (soutěžní rok) as recorded in VES, usually the year before projects start. Calls whose evaluation is not complete (for example SMSM2026LU002) and the mobility calls (8J), for which VES records no funded projects, are left out.</p>
+  </section>
+
+  <section id="calls">
+    <h2>All evaluated MŠMT calls since 2012</h2>
+    <p>Every MŠMT public call in the register with finished evaluation. The programmes before 2016 (COST CZ, KONTAKT II, INGO II, EUREKA CZ, EUPRO II) were replaced by INTER-EXCELLENCE.</p>
+    <div class="ux-controls">
+      <label class="fld"><span>Programme</span><select id="cl-prog"></select></label>
+    </div>
+    <div class="tablewrap" style="max-height:520px">
+      <table id="cl-tbl">
+        <thead><tr><th>Call</th><th class="l">Programme / subprogramme</th><th>Year</th><th>Received</th><th>Evaluated</th><th>Funded</th><th>Success</th><th>Awarded, CZK m</th><th>Offered, CZK m</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">Awarded = purposive support assigned to the funded projects over their whole duration (přidělená účelová podpora); Offered = money announced for the call (soutěžené finanční prostředky). Both as recorded in VES. Some calls record the money for the first year only, so the two columns are not always comparable.</p>
+  </section>
+
+  <section id="portfolio">
+    <h2>New projects per start year, by programme group</h2>
+    <p>MŠMT funds research through very different instruments, so the number of projects and the money they get tell different stories. The left chart counts new projects, the right one adds up their public support over the whole project.</p>
+    <div class="legend" id="g-legend" style="padding:0"></div>
+    <div class="two">
+      <div class="chart" id="c3"><h4>Projects starting each year</h4><div class="tip" id="t3"></div></div>
+      <div class="chart" id="c4"><h4>Their total public support, CZK bn</h4><div class="tip" id="t4"></div></div>
+    </div>
+    <ul class="pts">
+      <li><strong>Waves follow the programme cycles.</strong> Most money starts in a handful of years: 2016 (National Sustainability Programme II, large infrastructures), 2017–2018 (the big OP VVV calls), 2020 and 2023 (new infrastructure periods, then OP JAK and the EXCELES national institutes). The years 2021 and 2022 were the gap between two EU programming periods.</li>
+      <li><strong>Many projects, little money.</strong> Mobility grants (8J and similar) are 15% of the projects but 0.1% of the money. Each pays travel for a few researchers for one or two years.</li>
+      <li><strong>2026 is incomplete.</strong> Projects appear in the register after they start and the provider reports them; the October 2026 export has only 96 projects starting in 2026.</li>
+    </ul>
+  </section>
+
+  <section id="spending">
+    <h2>Public support of running projects, per calendar year</h2>
+    <p>Each project's support is spread evenly over its duration, so a year shows what all MŠMT projects running in that year received. This includes projects that started before 2016. It is an approximation: real payments are not even across years.</p>
+    <div class="chart" id="c5"><div class="legend" id="g-legend2"></div><div class="tip" id="t5"></div></div>
+    <p class="note">From 2026 on the figures cover only projects already in the register, so new projects starting later are missing. Not every operational-programme project is in CEP: only those that the ministry reports as research and development. Institutional funding (the long-term development of research organisations, DKRVO) and specific university research do not appear here, because they are not projects.</p>
+  </section>
+
+  <section id="programmes">
+    <h2>Programmes</h2>
+    <p>All MŠMT programmes with projects starting 2016–2026. Click a column heading to sort.</p>
+    <div class="tablewrap" style="max-height:560px">
+      <table id="pg-tbl">
+        <thead><tr><th data-k="code">Code</th><th class="l" data-k="name">Programme</th><th data-k="n">Projects</th><th data-k="sup">Support, CZK m</th><th data-k="med">Median project, CZK m</th><th data-k="yrs">Start years</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="applicants">
+    <h2>Universities, Academy institutes and other organisations</h2>
+    <p>Lead recipients grouped by type: public universities, institutes of the Czech Academy of Sciences (CAS), and all others (state organisations such as the Czech Metrology Institute and hospitals, companies, CESNET, the National Technical Library, ELI ERIC, regions).</p>
+    <div class="chart" id="c6">
+      <div class="legend"><span><i style="background:var(--s1)"></i>Public universities</span><span><i style="background:var(--s2)"></i>CAS institutes</span><span><i style="background:var(--s3)"></i>Other organisations</span></div>
+      <div class="tip" id="t6"></div>
+    </div>
+    <ul class="pts">
+      <li><strong>Universities lead most projects</strong> (52%) and get 45% of the money. CAS institutes lead 29% and get 28%.</li>
+      <li><strong>The type mix depends on the instrument.</strong> Large infrastructures and the shared services go largely to "other" organisations such as CESNET, the National Technical Library and ELI ERIC. INTER-EXCELLENCE and the operational programmes go mostly to universities. ERC CZ and EXCELES are split between universities and CAS institutes.</li>
+    </ul>
+  </section>
+
+  <section id="regions">
+    <h2>Prague and Brno get three quarters</h2>
+    <p>Public support of projects by the region of the lead recipient's seat. For universities the seat is the rector's office, so a faculty elsewhere counts in the university's region.</p>
+    <div class="chart" id="c7"><div class="tip" id="t7"></div></div>
+    <p class="note">Several large Central Bohemian sites (ELI Beamlines, ELI ERIC and the Centrum výzkumu Řež) explain the high value for the Středočeský region.</p>
+  </section>
+
+  <section id="fields">
+    <h2>Fields of science</h2>
+    <p>Projects by the main OECD field (Frascati) recorded in the register. 741 projects, most of them infrastructures and operational-programme projects, have no field and are left out.</p>
+    <div class="chart" id="c8"><div class="tip" id="t8"></div></div>
+  </section>
+
+  <section id="units">
+    <div class="eyebrow">Explorer · faculties and institutes · start years 2016–2026</div>
+    <h2>Projects by faculty and institute</h2>
+    <p>Every MŠMT project counted at the organisation that holds it. Universities are split into faculties and university institutes; every other organisation is one unit. Switch between the <b>lead recipient</b> (příjemce) and <b>partners</b> (další účastník), and narrow to one programme group.</p>
+    <div class="ux-controls" role="group" aria-label="Explorer filters">
+      <div class="seg" aria-label="Role"><button type="button" data-role="lead" class="on" aria-pressed="true">Lead</button><button type="button" data-role="co" aria-pressed="false">Partner</button><button type="button" data-role="both" aria-pressed="false">Both</button></div>
+      <div class="seg" aria-label="Level"><button type="button" data-lv="unit" class="on" aria-pressed="true">Faculties &amp; institutes</button><button type="button" data-lv="inst" aria-pressed="false">Whole institutions</button></div>
+      <div class="seg" aria-label="Type"><button type="button" data-ty="ALL" class="on" aria-pressed="true">All</button><button type="button" data-ty="UNI" aria-pressed="false">Universities</button><button type="button" data-ty="CAS" aria-pressed="false">CAS</button><button type="button" data-ty="OTHER" aria-pressed="false">Other</button></div>
+      <label class="fld"><span>Programme group</span><select id="ux-g"></select></label>
+      <label class="fld"><span>Search</span><input id="ux-q" type="search" placeholder="e.g. Přírodovědecká, Brno, Fyzikální…" autocomplete="off"></label>
+      <label class="fld"><span>Sort by</span><select id="ux-sort"><option value="n">Projects</option><option value="sup">Support</option><option value="name">Name</option></select></label>
+    </div>
+    <p class="note" style="margin-top:-4px">Click rows to compare them over time (up to 6).</p>
+    <div class="chart" id="c9"><div class="legend" id="c9-legend"></div><div class="tip" id="t9"></div></div>
+    <div class="tablewrap">
+      <table id="ux-tbl" class="ux"><thead><tr><th class="l">Faculty / institute</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="ux-foot"><span id="ux-count" class="note"></span><button type="button" id="ux-more" class="btn">Show all</button></div>
+    <p class="note">Support = public support of the projects in which the unit is lead recipient (whole project, including partners' shares); partner roles add no support here. Names are cleaned of "v. v. i."; the Ústav fyzikální chemie J. Heyrovského is shown under its new name. A university entry without a faculty means the project is held centrally (rectorate or university-wide institute). A project with two partner faculties counts once for each.</p>
+  </section>
+
+  <section id="projects">
+    <div class="eyebrow">Explorer · 3,087 projects</div>
+    <h2>Project finder</h2>
+    <p>Search all MŠMT projects starting 2016–2026 by title (Czech or English), code or organisation. The table starts with the largest.</p>
+    <div class="ux-controls">
+      <label class="fld"><span>Search</span><input id="pf-q" type="search" placeholder="e.g. CEITEC, quantum, LUAUS, Ostrava…" autocomplete="off"></label>
+      <label class="fld"><span>Programme group</span><select id="pf-g"></select></label>
+      <label class="fld"><span>Start year</span><select id="pf-y"></select></label>
+    </div>
+    <div class="tablewrap">
+      <table id="pf-tbl"><thead><tr><th>Code</th><th class="l">Project</th><th>Start–end</th><th>Support, CZK m</th><th>Results</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="ux-foot"><span id="pf-count" class="note"></span><button type="button" id="pf-more" class="btn">Show 50 more</button></div>
+    <p class="note">Code links to the project's entry in IS VaVaI. Results = number of results reported in RIV for the project.</p>
+  </section>
+
+  <section id="people">
+    <h2>Investigators</h2>
+    <p>The register's open data (CEP) lists organisations but not the people who lead projects. Names are shown project by project in IS VaVaI and in TA ČR's Starfos search, and can be looked up there from the project finder above. A ranking of the most-funded investigators, as in the GA ČR overview, would need those names collected for all 3,087 projects; this version does not include it.</p>
+  </section>
+
+  <section id="findings">
+    <h2>What the data shows</h2>
+    <ol class="findings">
+      <li><strong>Most of the money goes to large institutional projects, not open grant competitions.</strong> The operational programmes, large infrastructures, the National Sustainability Programme and the excellence instruments (ERC CZ, EXCELES) get 93% of the support.</li>
+      <li><strong>The open grant competitions are small and getting harder.</strong> INTER-EXCELLENCE received CZK 5.4 billion for 841 projects. Its success rate fell from about 30% (2017–2019) to 16–19% (2022–2025) because fewer projects are funded from a similar number of proposals.</li>
+      <li><strong>Money is concentrated in Prague and Brno.</strong> Organisations seated there lead projects with 75% of the support. Charles University, Masaryk University, CESNET, the Czech Technical University and the Institute of Physics of CAS lead the most money.</li>
+      <li><strong>EU periods drive the rhythm.</strong> New project money spikes when a new EU programming period or infrastructure period opens and almost stops in between, as in 2021–2022.</li>
+    </ol>
+  </section>
+
+  <section id="sources">
+    <h2>Data and sources</h2>
+    <ul class="src">
+      <li>Projects and participants: <a href="https://www.isvavai.cz/opendata" target="_blank" rel="noopener">IS VaVaI open data</a>, CEP-projekty.csv and CEP-ucastnici.csv, provider MSM, export of 9 October 2026.</li>
+      <li>Calls and success rates: IS VaVaI open data, VES.csv (Evidence veřejných soutěží), same export.</li>
+      <li>Programme names: IS VaVaI open data, CEA-programy.csv.</li>
+      <li>Support = state budget support plus public support from foreign sources (EU funds) over the project's whole duration, as reported to CEP. Mapping to subprogrammes uses the project code prefix (LTAUSA, LUC…); types: public universities = legal form VVS, CAS = Academy institutes.</li>
+    </ul>
+    <p class="note">Data compiled 29 November 2026.</p>
+  </section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS='http://www.w3.org/2000/svg';
+const GROUPS=[['OP','EU operational programmes (OP VVV, OP JAK)','--s1'],['INFRA','Large infrastructures & shared services','--s2'],['EXC','Excellence (ERC CZ, EXCELES, Dioscuri)','--s3'],['IE','INTER-EXCELLENCE I & II','--s4'],['NPU','National Sustainability Programme','--s5'],['EU','European partnerships & co-funding','--s6'],['OTH','Mobility & older programmes','--s7']];
+const GI=Object.fromEntries(GROUPS.map((g,i)=>[g[0],i]));
+const gcol=g=>`var(${GROUPS[GI[g]][2]})`;
+const fmt=(n,d=0)=>n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v||1)));for(const m of [1,1.5,2,2.5,3,4,5,6,8,10])if(m*p>=v)return m*p}
+function svgBox(host,W,H){host.querySelectorAll('svg').forEach(s=>s.remove());const s=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img'});host.appendChild(s);return s}
+function tipper(host,tip){return{show(html,x,y){tip.innerHTML=html;const r=host.getBoundingClientRect();let px=Math.max(90,Math.min(r.width-90,x));tip.style.left=px+'px';tip.style.top=y+'px';tip.classList.add('on')},hide(){tip.classList.remove('on')}}}
+function svgXY(svg,evt){const p=svg.createSVGPoint();p.x=evt.clientX;p.y=evt.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function hostXY(host,svg,x,y){const r=svg.getBoundingClientRect(),hr=host.getBoundingClientRect(),vb=svg.viewBox.baseVal;return[(x/vb.width)*r.width+(r.left-hr.left),(y/vb.height)*r.height+(r.top-hr.top)]}
+function axes(svg,{W,H,m,xs,yMax,yFmt,ticks=5,band}){
+  const g=el('g',{},svg);
+  for(let i=0;i<=ticks;i++){const v=yMax*i/ticks,y=H-m.b-(H-m.t-m.b)*i/ticks;
+    el('line',{x1:m.l,x2:W-m.r,y1:y,y2:y,stroke:'var(--grid)','stroke-width':1},g);
+    const t=el('text',{x:m.l-6,y:y+4,'text-anchor':'end','font-size':11,fill:'var(--muted)'},g);t.textContent=yFmt(v)}
+  const step=xs.length>14?2:1;
+  xs.forEach((x,i)=>{if(i%step&&i!==xs.length-1)return;const t=el('text',{x:band(i),y:H-m.b+16,'text-anchor':'middle','font-size':11,fill:'var(--muted)'},g);t.textContent=x});
+  el('line',{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,stroke:'var(--muted)','stroke-width':1},g);
+}
+function lineChart(host,{xs,series,yMax,yFmt,tipFmt,W=820,H=300}){
+  const m={l:46,r:16,t:12,b:26},svg=svgBox(host,W,H);
+  const bx=i=>m.l+(W-m.l-m.r)*(i+.5)/xs.length,y=v=>H-m.b-(H-m.t-m.b)*v/yMax;
+  axes(svg,{W,H,m,xs,yMax,yFmt,band:bx});
+  series.forEach(s=>{let d='',pen=false;s.vals.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+bx(i)+','+y(v);pen=true});
+    el('path',{d,fill:'none',stroke:s.color,'stroke-width':2,'stroke-linejoin':'round'},svg);
+    s.vals.forEach((v,i)=>{if(v!=null)el('circle',{cx:bx(i),cy:y(v),r:4,fill:s.color,stroke:'var(--surface)','stroke-width':2},svg)})});
+  const cross=el('line',{y1:m.t,y2:H-m.b,stroke:'var(--muted)','stroke-width':1,'stroke-dasharray':'3 3',opacity:0},svg);
+  const T=tipper(host,host.querySelector('.tip'));
+  const hit=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'},svg);
+  hit.addEventListener('mousemove',e=>{const p=svgXY(svg,e);const i=Math.max(0,Math.min(xs.length-1,Math.floor((p.x-m.l)/((W-m.l-m.r)/xs.length))));cross.setAttribute('x1',bx(i));cross.setAttribute('x2',bx(i));cross.setAttribute('opacity',1);
+    const ys=series.map(s=>s.vals[i]).filter(v=>v!=null);const [hx,hy]=hostXY(host,svg,bx(i),ys.length?y(Math.max(...ys)):m.t);T.show(tipFmt(i),hx,hy)});
+  hit.addEventListener('mouseleave',()=>{T.hide();cross.setAttribute('opacity',0)});
+}
+function barChart(host,{xs,series,stacked=true,yFmt,tipFmt,W=820,H=300,yMax}){
+  const m={l:46,r:12,t:12,b:26},svg=svgBox(host,W,H);
+  const tot=xs.map((_,i)=>stacked?series.reduce((a,s)=>a+(s.vals[i]||0),0):Math.max(...series.map(s=>s.vals[i]||0)));
+  yMax=yMax||niceMax(Math.max(...tot));
+  const bw=(W-m.l-m.r)/xs.length,bx=i=>m.l+bw*(i+.5),y=v=>H-m.b-(H-m.t-m.b)*v/yMax;
+  axes(svg,{W,H,m,xs,yMax,yFmt,band:bx});
+  const T=tipper(host,host.querySelector('.tip'));
+  xs.forEach((x,i)=>{let acc=0;const g=el('g',{},svg);
+    if(stacked){series.forEach(s=>{const v=s.vals[i]||0;if(v<=0)return;const y0=y(acc),y1=y(acc+v);const h=Math.max(0,y0-y1-(acc>0?2:0));
+      el('rect',{x:bx(i)-bw*.34,y:y1,width:bw*.68,height:Math.max(h,.5),fill:s.color,rx:acc+v>=tot[i]-1e-9?2:0},g);acc+=v})}
+    else{const k=series.length,w=bw*.72/k;series.forEach((s,j)=>{const v=s.vals[i]||0;el('rect',{x:bx(i)-bw*.36+j*w+1,y:y(v),width:w-2,height:Math.max(0,H-m.b-y(v)),fill:s.color,rx:2},g)})}
+    const hit=el('rect',{x:bx(i)-bw/2,y:m.t,width:bw,height:H-m.t-m.b,fill:'transparent'},svg);
+    hit.addEventListener('mousemove',()=>{const [hx,hy]=hostXY(host,svg,bx(i),y(tot[i]));T.show(tipFmt(i),hx,hy)});
+    hit.addEventListener('mouseleave',()=>T.hide())});
+}
+function areaChart(host,{xs,series,yFmt,tipFmt,W=820,H=320}){
+  const m={l:46,r:16,t:12,b:26},svg=svgBox(host,W,H);
+  const tot=xs.map((_,i)=>series.reduce((a,s)=>a+(s.vals[i]||0),0)),yMax=niceMax(Math.max(...tot));
+  const bx=i=>m.l+(W-m.l-m.r)*(i+.5)/xs.length,y=v=>H-m.b-(H-m.t-m.b)*v/yMax;
+  axes(svg,{W,H,m,xs,yMax,yFmt,band:bx});
+  const base=xs.map(()=>0);
+  series.forEach(s=>{const top=base.map((b,i)=>b+(s.vals[i]||0));
+    let d='M'+xs.map((_,i)=>bx(i)+','+y(top[i])).join('L')+'L'+xs.map((_,i)=>bx(xs.length-1-i)+','+y(base[xs.length-1-i])).join('L')+'Z';
+    el('path',{d,fill:s.color,opacity:.85,stroke:'var(--surface)','stroke-width':1.5},svg);top.forEach((v,i)=>base[i]=v)});
+  const cross=el('line',{y1:m.t,y2:H-m.b,stroke:'var(--fg)','stroke-width':1,opacity:0},svg);
+  const T=tipper(host,host.querySelector('.tip'));
+  const hit=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'},svg);
+  hit.addEventListener('mousemove',e=>{const p=svgXY(svg,e);const i=Math.max(0,Math.min(xs.length-1,Math.floor((p.x-m.l)/((W-m.l-m.r)/xs.length))));cross.setAttribute('x1',bx(i));cross.setAttribute('x2',bx(i));cross.setAttribute('opacity',.5);const [hx,hy]=hostXY(host,svg,bx(i),y(tot[i]));T.show(tipFmt(i),hx,hy)});
+  hit.addEventListener('mouseleave',()=>{T.hide();cross.setAttribute('opacity',0)});
+}
+function hbars(host,{rows,valFmt,tipFmt,W=820,color='var(--accent)'}){
+  const rh=26,m={l:170,r:90,t:4,b:4},H=m.t+m.b+rows.length*rh,svg=svgBox(host,W,H);
+  const mx=Math.max(...rows.map(r=>r.v)),x=v=>(W-m.l-m.r)*v/mx;
+  const T=tipper(host,host.querySelector('.tip'));
+  rows.forEach((r,i)=>{const y0=m.t+i*rh;
+    const t=el('text',{x:m.l-8,y:y0+rh/2+4,'text-anchor':'end','font-size':12,fill:'var(--fg2)'},svg);t.textContent=r.label;
+    if(r.parts){let acc=0;r.parts.forEach(p=>{if(p.v<=0)return;el('rect',{x:m.l+x(acc)+(acc?1:0),y:y0+5,width:Math.max(.5,x(p.v)-(acc?1:0)),height:rh-10,fill:p.c,rx:2},svg);acc+=p.v})}
+    else el('rect',{x:m.l,y:y0+5,width:Math.max(1,x(r.v)),height:rh-10,fill:color,rx:2},svg);
+    const v=el('text',{x:m.l+x(r.v)+6,y:y0+rh/2+4,'font-size':12,fill:'var(--fg)','font-family':'var(--mono)'},svg);v.textContent=valFmt(r);
+    const hit=el('rect',{x:0,y:y0,width:W,height:rh,fill:'transparent'},svg);
+    hit.addEventListener('mousemove',()=>{const [hx,hy]=hostXY(host,svg,m.l+x(r.v)/2,y0+4);T.show(tipFmt(r),hx,hy)});
+    hit.addEventListener('mouseleave',()=>T.hide())});
+}
+
+let D;
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;init()}).catch(e=>{document.querySelectorAll('.chart').forEach(c=>c.insertAdjacentHTML('beforeend','<div class="loading">The data file could not be loaded. Reload the page to try again.</div>'))});
+
+function grpOf(prog){const g=D.progs[prog]?.g||'EU';return(g==='MOB'||g==='OLD')?'OTH':g}
+function init(){
+  const U=D.units,P=D.projects;
+  P.forEach(p=>p.g=grpOf(p[1]));
+  // ---- success
+  const yrs=[];for(let y=2016;y<=2025;y++)yrs.push(y);
+  const agg=f=>yrs.map(y=>{let r=0,fu=0;D.calls.filter(c=>c.year===y&&(c.prog==='LT'||c.prog==='LU')&&f(c)).forEach(c=>{r+=c.rec;fu+=c.fund});return{r,f:fu}});
+  const all=agg(()=>true),ia=agg(c=>c.sub.startsWith('INTER-ACTION')),ot=agg(c=>!c.sub.startsWith('INTER-ACTION'));
+  const rate=a=>a.map(o=>o.r>=10?100*o.f/o.r:null);
+  lineChart($('#c1'),{xs:yrs,yMax:80,yFmt:v=>v+'%',series:[{color:'var(--s1)',vals:rate(all)},{color:'var(--s2)',vals:rate(ia)},{color:'var(--s3)',vals:rate(ot)}],
+    tipFmt:i=>`<b>${yrs[i]} calls</b><br>All: <b>${all[i].r?fmt(100*all[i].f/all[i].r,1)+'%':'–'}</b> (${all[i].f} of ${all[i].r})<br>INTER-ACTION: <b>${ia[i].r?fmt(100*ia[i].f/ia[i].r,1)+'%':'no call'}</b>${ia[i].r?` (${ia[i].f} of ${ia[i].r})`:''}<br>Other: <b>${ot[i].r?fmt(100*ot[i].f/ot[i].r,1)+'%':'no call'}</b>${ot[i].r?` (${ot[i].f} of ${ot[i].r})`:''}`});
+  barChart($('#c2'),{xs:yrs,stacked:false,H:240,yFmt:v=>fmt(v),series:[{color:'var(--bar2)',vals:all.map(o=>o.r)},{color:'var(--accent)',vals:all.map(o=>o.f)}],
+    tipFmt:i=>`<b>${yrs[i]} INTER-EXCELLENCE calls</b><br>Submitted: <b>${all[i].r}</b><br>Funded: <b>${all[i].f}</b>`});
+  // ---- calls table
+  const pname=k=>D.progs[k]?.en||k;
+  const progsWithCalls=[...new Set(D.calls.map(c=>c.prog))].sort();
+  $('#cl-prog').innerHTML='<option value="">All programmes</option>'+progsWithCalls.map(k=>`<option value="${k}">${k} · ${esc(pname(k))}</option>`).join('');
+  const drawCalls=()=>{const f=$('#cl-prog').value;$('#cl-tbl tbody').innerHTML=D.calls.filter(c=>!f||c.prog===f).slice().reverse().map(c=>{const s=c.rec?100*c.fund/c.rec:0;
+    return`<tr><td class="m">${c.code}</td><td class="l">${esc(pname(c.prog))}${c.sub?`<span class="sub">${esc(c.sub)}</span>`:''}</td><td>${c.year}</td><td>${c.rec}</td><td>${c.ev}</td><td>${c.fund}</td><td><div class="bar-cell"><i style="width:${Math.round(s*.5)}px"></i><span class="m">${fmt(s,0)}%</span></div></td><td>${fmt(c.alloc,1)}</td><td>${fmt(c.offer,1)}</td></tr>`}).join('')};
+  $('#cl-prog').onchange=drawCalls;drawCalls();
+  // ---- portfolio
+  const legendHTML=GROUPS.map(g=>`<span><i style="background:var(${g[2]})"></i>${g[1]}</span>`).join('');
+  $('#g-legend').innerHTML=legendHTML;$('#g-legend2').innerHTML=legendHTML;
+  const sy=[];for(let y=2016;y<=2026;y++)sy.push(y);
+  const cnt=GROUPS.map(g=>sy.map(y=>P.filter(p=>p.g===g[0]&&p[3]===y).length));
+  const sup=GROUPS.map(g=>sy.map(y=>P.filter(p=>p.g===g[0]&&p[3]===y).reduce((a,p)=>a+p[7],0)/1e6));
+  const gtip=(i,arr,f)=>`<b>Start year ${sy[i]}</b><br>`+GROUPS.map((g,j)=>arr[j][i]?`<span class="dot" style="background:var(${g[2]})"></span>${g[1].split(' (')[0]}: <b>${f(arr[j][i])}</b>`:'').filter(Boolean).join('<br>')+`<br>Total: <b>${f(arr.reduce((a,s)=>a+s[i],0))}</b>`;
+  barChart($('#c3'),{xs:sy,W:420,H:280,yFmt:v=>fmt(v),series:GROUPS.map((g,j)=>({color:`var(${g[2]})`,vals:cnt[j]})),tipFmt:i=>gtip(i,cnt,v=>fmt(v))});
+  barChart($('#c4'),{xs:sy,W:420,H:280,yFmt:v=>fmt(v),series:GROUPS.map((g,j)=>({color:`var(${g[2]})`,vals:sup[j]})),tipFmt:i=>gtip(i,sup,v=>fmt(v,2)+' bn')});
+  // ---- spending
+  const ay=[];for(let y=2012;y<=2026;y++)ay.push(y);
+  const A=GROUPS.map(g=>ay.map(y=>{const keys=g[0]==='OTH'?['MOB','OLD']:[g[0]];return keys.reduce((a,k)=>a+((D.annual[k]||{})[y]||0),0)/1000}));
+  areaChart($('#c5'),{xs:ay,yFmt:v=>fmt(v,0),series:GROUPS.map((g,j)=>({color:`var(${g[2]})`,vals:A[j]})),
+    tipFmt:i=>`<b>${ay[i]}</b>, CZK bn<br>`+GROUPS.map((g,j)=>A[j][i]>=.01?`<span class="dot" style="background:var(${g[2]})"></span>${g[1].split(' (')[0]}: <b>${fmt(A[j][i],2)}</b>`:'').filter(Boolean).join('<br>')+`<br>Total: <b>${fmt(A.reduce((a,s)=>a+s[i],0),1)}</b>`});
+  // ---- programmes table
+  const pr={};P.forEach(p=>{(pr[p[1]]=pr[p[1]]||{code:p[1],sups:[],ys:[]});pr[p[1]].sups.push(p[7]);pr[p[1]].ys.push(p[3])});
+  let prow=Object.values(pr).map(o=>{const s=o.sups.slice().sort((a,b)=>a-b);return{code:o.code,name:pname(o.code),cs:D.progs[o.code]?.cs||'',g:grpOf(o.code),n:s.length,sup:s.reduce((a,b)=>a+b,0)/1e3,med:s[Math.floor((s.length-1)/2)]/1e3*(s.length%2?1:1),yrs:Math.min(...o.ys)+(Math.min(...o.ys)!==Math.max(...o.ys)?'–'+Math.max(...o.ys):'')}});
+  prow.forEach(r=>{const s=pr[r.code].sups.slice().sort((a,b)=>a-b),n=s.length;r.med=(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2)/1e3});
+  let psort={k:'sup',d:-1};
+  const drawP=()=>{prow.sort((a,b)=>{const x=a[psort.k],y=b[psort.k];return(typeof x==='string'?x.localeCompare(y):x-y)*psort.d});
+    $('#pg-tbl tbody').innerHTML=prow.map(r=>`<tr><td class="m"><span class="dot" style="background:${gcol(r.g)}"></span>${r.code}</td><td class="l wide">${esc(r.name)}<span class="sub">${esc(r.cs)}</span></td><td>${fmt(r.n)}</td><td class="m">${fmt(r.sup,0)}</td><td class="m">${fmt(r.med,r.med<10?2:1)}</td><td>${r.yrs}</td></tr>`).join('')};
+  $$('#pg-tbl th').forEach(th=>{th.style.cursor='pointer';th.tabIndex=0;const go=()=>{const k=th.dataset.k;psort={k,d:psort.k===k?-psort.d:(k==='code'||k==='name'?1:-1)};drawP()};th.onclick=go;th.onkeydown=e=>{if(e.key==='Enter')go()}});
+  drawP();
+  // ---- applicants by group
+  const TY=[['UNI','--s1','Public universities'],['CAS','--s2','CAS institutes'],['OTHER','--s3','Other organisations']];
+  const arows=GROUPS.map(g=>{const ps=P.filter(p=>p.g===g[0]);const tot=ps.reduce((a,p)=>a+p[7],0);return{label:g[1].split(' (')[0],n:ps.length,tot,v:100,
+    parts:TY.map(t=>{const s=ps.filter(p=>U[p[6]][0]===t[0]);return{v:tot?100*s.reduce((a,p)=>a+p[7],0)/tot:0,c:`var(${t[1]})`,n:s.length,name:t[2]}})}});
+  const tAll=P.reduce((a,p)=>a+p[7],0);
+  arows.unshift({label:'All MŠMT projects',n:P.length,tot:tAll,v:100,parts:TY.map(t=>{const s=P.filter(p=>U[p[6]][0]===t[0]);return{v:100*s.reduce((a,p)=>a+p[7],0)/tAll,c:`var(${t[1]})`,n:s.length,name:t[2]}})});
+  hbars($('#c6'),{rows:arows,valFmt:r=>'CZK '+fmt(r.tot/1e6,1)+' bn',tipFmt:r=>`<b>${r.label}</b>, share of support<br>`+r.parts.map(p=>`<span class="dot" style="background:${p.c}"></span>${p.name}: <b>${fmt(p.v,0)}%</b> (${p.n} projects)`).join('<br>')});
+  // ---- regions
+  const rg={};P.forEach(p=>{const r=U[p[6]][3]||'abroad / unknown';(rg[r]=rg[r]||{v:0,n:0});rg[r].v+=p[7]/1e6;rg[r].n++});
+  const rrows=Object.entries(rg).map(([k,o])=>({label:k,v:o.v,n:o.n})).sort((a,b)=>b.v-a.v).filter(r=>r.label!=='abroad / unknown');
+  hbars($('#c7'),{rows:rrows,valFmt:r=>fmt(r.v,r.v<1?2:1)+' bn',tipFmt:r=>`<b>${r.label}</b><br>Support: <b>CZK ${fmt(r.v,2)} bn</b> (${fmt(100*r.v/(tAll/1e6),1)}%)<br>Projects led: <b>${r.n}</b>`});
+  // ---- fields
+  const OE={'1':'Natural sciences','2':'Engineering & technology','3':'Medical & health sciences','4':'Agricultural & veterinary','5':'Social sciences','6':'Humanities & arts'};
+  const frows=Object.keys(OE).map(k=>{const ps=P.filter(p=>p[9]===k);return{label:OE[k],v:ps.length,s:ps.reduce((a,p)=>a+p[7],0)/1e6,
+    parts:GROUPS.map(g=>({v:ps.filter(p=>p.g===g[0]).length,c:`var(${g[2]})`,name:g[1].split(' (')[0]}))}}).sort((a,b)=>b.v-a.v);
+  hbars($('#c8'),{rows:frows,valFmt:r=>fmt(r.v)+' projects',tipFmt:r=>`<b>${r.label}</b><br>`+r.parts.filter(p=>p.v).map(p=>`<span class="dot" style="background:${p.c}"></span>${p.name}: <b>${p.v}</b>`).join('<br>')+`<br>Support: <b>CZK ${fmt(r.s,2)} bn</b>`});
+  $('#c8').insertAdjacentHTML('afterbegin',`<div class="legend">${GROUPS.map(g=>`<span><i style="background:var(${g[2]})"></i>${g[1].split(' (')[0]}</span>`).join('')}</div>`);
+  initUnits();initFinder();initToc();
+}
+
+// ---- units explorer
+function initUnits(){
+  const U=D.units,P=D.projects,Y=[];for(let y=2016;y<=2026;y++)Y.push(y);
+  const st={role:'lead',lv:'unit',ty:'ALL',g:'',q:'',sort:'n',all:false,sel:[]};
+  $('#ux-g').innerHTML='<option value="">All programmes</option>'+GROUPS.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
+  const SEL=['--s1','--s2','--s3','--s4','--s5','--s7'];
+  const colorOf=new Map();
+  function compute(){
+    const rows=new Map();
+    const key=i=>st.lv==='unit'?'u'+i:'i'+U[i][1];
+    const get=(i)=>{const k=key(i);if(!rows.has(k))rows.set(k,{k,type:U[i][0],inst:U[i][1],unit:st.lv==='unit'?U[i][2]:'',n:{},tot:0,sup:0,reg:U[i][3]});return rows.get(k)};
+    P.forEach(p=>{if(st.g&&p.g!==st.g)return;
+      const leadK=key(p[6]);
+      if(st.role!=='co'){const r=get(p[6]);r.n[p[3]]=(r.n[p[3]]||0)+1;r.tot++;r.sup+=p[7]}
+      if(st.role!=='lead'){const seen=new Set();p[11].forEach(i=>{const k=key(i);if(st.lv==='inst'&&(k===leadK||seen.has(k)))return;seen.add(k);const r=get(i);r.n[p[3]]=(r.n[p[3]]||0)+1;r.tot++})}});
+    let list=[...rows.values()].filter(r=>r.tot>0&&(st.ty==='ALL'||r.type===st.ty));
+    if(st.q){const q=st.q.toLowerCase();list=list.filter(r=>(r.inst+' '+r.unit+' '+r.reg).toLowerCase().includes(q))}
+    list.sort((a,b)=>st.sort==='name'?(a.inst+a.unit).localeCompare(b.inst+b.unit,'cs'):st.sort==='sup'?b.sup-a.sup||b.tot-a.tot:b.tot-a.tot||b.sup-a.sup);
+    return list}
+  function label(r){return r.unit&&r.unit!=='(celá instituce)'?`${esc(r.unit)}<span class="sub">${esc(r.inst)}</span>`:r.unit==='(celá instituce)'&&r.type==='UNI'?`University-wide<span class="sub">${esc(r.inst)}</span>`:esc(r.inst)}
+  function draw(){
+    const list=compute();
+    $('#ux-tbl thead tr').innerHTML='<th class="l">'+(st.lv==='unit'?'Faculty / institute':'Institution')+'</th>'+Y.map(y=>`<th>${y}</th>`).join('')+'<th>Total</th>'+(st.role==='co'?'':'<th>Support, CZK m</th>');
+    const shown=st.all?list:list.slice(0,25);
+    $('#ux-tbl tbody').innerHTML=shown.map(r=>{const si=st.sel.indexOf(r.k);return`<tr data-k="${esc(r.k)}" class="${si>=0?'sel':''}" style="${si>=0?`--selc:var(${colorOf.get(r.k)})`:''}" tabindex="0"><td class="l wide">${label(r)}<span class="pill">${r.type==='OTHER'?'other':r.type}</span></td>${Y.map(y=>`<td class="h ${r.n[y]?'':'z'}">${r.n[y]||'·'}</td>`).join('')}<td class="tot">${r.tot}</td>${st.role==='co'?'':`<td class="m">${fmt(r.sup/1e3,0)}</td>`}</tr>`}).join('');
+    $('#ux-count').textContent=`${list.length} ${st.lv==='unit'?'units':'institutions'}; showing ${shown.length}.`;
+    $('#ux-more').hidden=list.length<=25;$('#ux-more').textContent=st.all?'Show top 25':'Show all';
+    $$('#ux-tbl tbody tr').forEach(tr=>{const go=()=>{const k=tr.dataset.k,i=st.sel.indexOf(k);if(i>=0){st.sel.splice(i,1);colorOf.delete(k)}else if(st.sel.length<6){const used=new Set(colorOf.values());colorOf.set(k,SEL.find(c=>!used.has(c)));st.sel.push(k)}draw()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+    // compare chart
+    const byK=new Map(list.map(r=>[r.k,r]));
+    let sel=st.sel.map(k=>byK.get(k)).filter(Boolean);
+    if(!sel.length)sel=list.slice(0,3).map(r=>{return r});
+    const auto=!st.sel.length;
+    const cols=sel.map((r,i)=>auto?SEL[i]:colorOf.get(r.k));
+    const mx=niceMax(Math.max(2,...sel.flatMap(r=>Y.map(y=>r.n[y]||0))));
+    $('#c9-legend').innerHTML=(auto?'<span class="note" style="margin-right:6px">Top 3 shown:</span>':'')+sel.map((r,i)=>`<span><i style="background:var(${cols[i]})"></i>${r.unit&&r.unit!=='(celá instituce)'?esc(r.unit)+' · '+esc(r.inst.split(' ').slice(0,3).join(' ')):esc(r.inst)}</span>`).join('');
+    lineChart($('#c9'),{xs:Y,yMax:mx,H:260,yFmt:v=>fmt(v),series:sel.map((r,i)=>({color:`var(${cols[i]})`,vals:Y.map(y=>r.n[y]||0)})),tipFmt:i=>`<b>${Y[i]}</b><br>`+sel.map((r,j)=>`<span class="dot" style="background:var(${cols[j]})"></span>${esc((r.unit&&r.unit!=='(celá instituce)'?r.unit:r.inst).slice(0,40))}: <b>${r.n[Y[i]]||0}</b>`).join('<br>')});
+  }
+  const segs=(attr,prop)=>$$(`[data-${attr}]`).forEach(b=>b.onclick=()=>{$$(`[data-${attr}]`).forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});st[prop]=b.dataset[attr];if(prop==='lv'||prop==='role'){st.sel=[];colorOf.clear()}draw()});
+  segs('role','role');segs('lv','lv');segs('ty','ty');
+  $('#ux-g').onchange=e=>{st.g=e.target.value;draw()};
+  $('#ux-sort').onchange=e=>{st.sort=e.target.value;draw()};
+  let t;$('#ux-q').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{st.q=e.target.value.trim();draw()},150)};
+  $('#ux-more').onclick=()=>{st.all=!st.all;draw()};
+  draw();
+}
+// ---- project finder
+function initFinder(){
+  const U=D.units,P=D.projects;let lim=50;
+  $('#pf-g').innerHTML='<option value="">All programmes</option>'+GROUPS.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
+  $('#pf-y').innerHTML='<option value="">All years</option>'+Array.from({length:11},(_,i)=>2016+i).map(y=>`<option>${y}</option>`).join('');
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  P.forEach(p=>{const u=U[p[6]];p.idx=norm([p[0],p[5],p[12],u[1],u[2],u[3],p[2],D.progs[p[1]]?.en||''].join(' '))});
+  const sorted=P.slice().sort((a,b)=>b[7]-a[7]);
+  const draw=()=>{const q=norm($('#pf-q').value.trim()),g=$('#pf-g').value,y=+$('#pf-y').value;
+    const terms=q.split(/\s+/).filter(Boolean);
+    const list=sorted.filter(p=>(!g||p.g===g)&&(!y||p[3]===y)&&terms.every(t=>p.idx.includes(t)));
+    $('#pf-tbl tbody').innerHTML=list.slice(0,lim).map(p=>{const u=U[p[6]];const prog=D.progs[p[1]]?.en||p[1];
+      return`<tr><td class="m"><span class="dot" style="background:${gcol(p.g)}"></span><a href="https://www.isvavai.cz/cep?s=jednoduche-vyhledavani&ss=detail&h=${encodeURIComponent(p[0])}" target="_blank" rel="noopener">${esc(p[0])}</a></td><td class="l wide">${esc(p[5])}<span class="sub">${esc(u[1])}${u[2]!=='(celá instituce)'?' · '+esc(u[2]):''} · ${esc(p[2]||prog)}${p[11].length?` · +${p[11].length} partner${p[11].length>1?'s':''}`:''}</span></td><td>${p[3]}–${p[4]}</td><td class="m">${fmt(p[7]/1e3,p[7]<1e4?2:1)}</td><td>${p[10]||'·'}</td></tr>`}).join('')||'<tr><td colspan="5" class="l note">No project matches. Try fewer words or another programme group.</td></tr>';
+    $('#pf-count').textContent=`${fmt(list.length)} projects match; showing ${Math.min(lim,list.length)}.`;$('#pf-more').hidden=list.length<=lim};
+  let t;$('#pf-q').oninput=()=>{clearTimeout(t);t=setTimeout(()=>{lim=50;draw()},150)};
+  $('#pf-g').onchange=$('#pf-y').onchange=()=>{lim=50;draw()};
+  $('#pf-more').onclick=()=>{lim+=50;draw()};
+  draw();
+}
+function initToc(){
+  const links=$$('#toc a'),ids=links.map(a=>a.getAttribute('href').slice(1));
+  const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});
+  ids.forEach(id=>{const s=document.getElementById(id);if(s)obs.observe(s)});
+}
+</script>
