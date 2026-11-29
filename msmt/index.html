@@ -275,7 +275,12 @@ table.pp tr.det code{font-family:var(--mono);font-size:11px;color:var(--fg)}
     <div class="eyebrow">Explorer · principal investigators and partner investigators · start years 2016–2026</div>
     <h2>Investigators with the most MŠMT projects</h2>
     <p>The register's open data lists organisations but not people. The names here come from <a href="https://starfos.tacr.cz/" target="_blank" rel="noopener">Starfos</a>, TA ČR's public search over the same register, which names the researcher at each participating organisation. The <b>principal investigator</b> (hlavní řešitel) works at the lead recipient; a <b>partner investigator</b> leads the part of a partner organisation. Filled badges mark principal-investigator roles, outlined badges partner roles.</p>
-    <div class="stats" role="list" id="pp-stats"></div>
+    <div class="stats" role="list">
+      <div class="stat" role="listitem"><b>3,357</b><span>people named in an MŠMT project starting 2016–2026: 2,508 as principal investigator, 1,100 as partner investigator</span></div>
+      <div class="stat" role="listitem"><b>1,499</b><span>partner-investigator roles on 599 projects with a partner organisation</span></div>
+      <div class="stat" role="listitem"><b>372</b><span>people with three or more projects in either role (224 as principal investigator alone)</span></div>
+      <div class="stat" role="listitem"><b>18</b><span>the most projects for one person, in both roles together (17 as principal investigator)</span></div>
+    </div>
     <div class="ux-controls" role="group" aria-label="Investigator filters">
       <div class="seg" aria-label="Role"><button type="button" data-pr="both" class="on" aria-pressed="true">PI + partner</button><button type="button" data-pr="l" aria-pressed="false">PI only</button><button type="button" data-pr="c" aria-pressed="false">Partner only</button></div>
       <label class="fld"><span>Programme group</span><select id="pp-g"></select></label>
@@ -286,8 +291,14 @@ table.pp tr.det code{font-family:var(--mono);font-size:11px;color:var(--fg)}
       <table id="pp-tbl" class="ux pp"><thead><tr><th class="l">Rank</th><th class="l">Investigator</th><th>Projects<span class="sub">PI + partner</span></th></tr></thead><tbody></tbody></table>
     </div>
     <div class="ux-foot"><span id="pp-count" class="note"></span><button type="button" id="pp-more" class="btn">Show the next tier</button></div>
-    <ul class="pts" id="pp-pts"></ul>
-    <p class="note" id="pp-note"></p>
+    <ul class="pts">
+      <li><strong>Why not a strict top 100.</strong> Counts are small and tied, so the list shows everyone with three or more projects: 372 people counting both roles. The next tier, with two projects, adds 518; the button shows them. Ranks are shared within a tie (for example "12=").</li>
+      <li><strong>The top names lead the big institutional projects.</strong> Most people with ten or more projects head large infrastructures and the matching operational-programme projects: an infrastructure usually gets an LM project for operation and one or more OP VVV or OP JAK projects for its upgrade, so the same director appears several times. Examples are RECETOX and ACTRIS (Masaryk University), the Nanoenviron infrastructure (Heyrovsky Institute), CzeCOS and the Palacký University infrastructures for chemical biology, biobanks and medical genomics.</li>
+      <li><strong>Metrology is a world of its own.</strong> Ten researchers of the Czech Metrology Institute have five or more projects each, up to 16. They take part in many small projects of the European metrology partnerships (EMPIR, programmes 8B and 9B), which MŠMT co-funds one by one.</li>
+      <li><strong>In open competitions people rarely appear often.</strong> Within INTER-EXCELLENCE alone, nobody has more than seven projects (six as principal investigator), and most principal investigators have one.</li>
+      <li><strong>A named person is not always a researcher.</strong> For some institutional operational-programme projects, the person named is a project manager at the rectorate or the institute's management rather than a scientist.</li>
+    </ul>
+    <p class="note">How people were matched: Starfos names the researcher(s) at each participating organisation, mostly with the national researcher ID (vedidk). 94% of the 3,357 records are matched by vedidk, which follows a person across institutions and changes of title. Names without a vedidk were compared with academic titles removed and merged with a vedidk record only when name and institution agree; otherwise they stay separate, so a few people may appear twice. Where Starfos names several researchers at the lead recipient (about 230 projects, mostly mobility and INTER-EXCELLENCE), each is counted as principal investigator. The institution shown is the person's most recent one. Starfos project pages downloaded 29 November 2026.</p>
   </section>
 
   <section id="findings">
@@ -306,6 +317,7 @@ table.pp tr.det code{font-family:var(--mono);font-size:11px;color:var(--fg)}
       <li>Projects and participants: <a href="https://www.isvavai.cz/opendata" target="_blank" rel="noopener">IS VaVaI open data</a>, CEP-projekty.csv and CEP-ucastnici.csv, provider MSM, export of 9 October 2026.</li>
       <li>Calls and success rates: IS VaVaI open data, VES.csv (Evidence veřejných soutěží), same export.</li>
       <li>Programme names: IS VaVaI open data, CEA-programy.csv.</li>
+      <li>Investigators: <a href="https://starfos.tacr.cz/" target="_blank" rel="noopener">TA ČR Starfos</a> project pages for all 3,087 projects, downloaded 29 November 2026.</li>
       <li>Support = state budget support plus public support from foreign sources (EU funds) over the project's whole duration, as reported to CEP. Mapping to subprogrammes uses the project code prefix (LTAUSA, LUC…); types: public universities = legal form VVS, CAS = Academy institutes.</li>
     </ul>
     <p class="note">Data compiled 29 November 2026.</p>
