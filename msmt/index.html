@@ -103,6 +103,23 @@ table.pp td.n{font-family:var(--mono);font-weight:600;text-align:center}
 table.pp tr.det td{text-align:left;cursor:default;background:var(--bg);white-space:normal}
 table.pp tr.det ul{margin:4px 0;padding-left:1.2em;display:grid;gap:3px;font-size:12px;color:var(--fg2)}
 table.pp tr.det code{font-family:var(--mono);font-size:11px;color:var(--fg)}
+/* Explorer tables: fixed columns so all years fit the reading column without sideways scrolling */
+table.ux{table-layout:fixed;width:100%}
+table.ux th,table.ux td{padding:6px 2px}
+table.ux th:first-child,table.ux td:first-child{padding-left:10px}
+table.ux thead th{white-space:normal;letter-spacing:0;font-size:10.5px;vertical-align:bottom}
+table.ux td.wide{min-width:0;max-width:none;overflow-wrap:anywhere}
+table.ux td.h{min-width:0;font-size:12px}
+table.ux th.yr{width:38px;text-align:center}
+table.ux th.tc{width:44px}
+table.ux th.sc2{width:66px;padding-right:10px}
+table.ux td:last-child{padding-right:10px}
+table.pp th.rkc{width:44px}
+table.pp th.nc{width:62px;text-align:center}
+table.pp th.yr{width:40px}
+table.pp td.h{min-width:0;line-height:0;padding:4px 1px}
+table.pp .sc{width:15px;height:15px;font-size:9.5px;border-radius:3px;margin:1px}
+@media (max-width:700px){table.ux{min-width:640px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tip{transition:none}}
 </style>
 
@@ -482,7 +499,7 @@ function initPeople(PE){
   const st={r:'both',g:'',q:'',tier:3};
   $('#pp-g').innerHTML='<option value="">All programmes</option>'+GROUPS.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
   $('#pp-legend').innerHTML=GROUPS.map(g=>`<span><b class="sc" style="background:var(${g[2]})">${LETTER[g[0]]}</b>${g[1].split(' (')[0]}</span>`).join('')+`<span><b class="sc co" style="color:var(--fg2)">E</b>outlined = partner investigator</span>`;
-  $('#pp-tbl thead tr').innerHTML='<th class="l">Rank</th><th class="l">Investigator</th><th>Projects<span class="sub">PI + partner</span></th>'+Y.map(y=>`<th>${y}</th>`).join('');
+  $('#pp-tbl thead tr').innerHTML='<th class="l rkc">Rank</th><th class="l">Investigator</th><th class="nc">Projects<span class="sub">PI + partner</span></th>'+Y.map(y=>`<th class="yr">${y}</th>`).join('');
   PE.forEach(p=>p.idx=fold(p.name+' '+p.inst));
   const open=new Set();
   function draw(){
@@ -530,7 +547,7 @@ function initUnits(){
   function label(r){return r.unit&&r.unit!=='(celá instituce)'?`${esc(r.unit)}<span class="sub">${esc(r.inst)}</span>`:r.unit==='(celá instituce)'&&r.type==='UNI'?`University-wide<span class="sub">${esc(r.inst)}</span>`:esc(r.inst)}
   function draw(){
     const list=compute();
-    $('#ux-tbl thead tr').innerHTML='<th class="l">'+(st.lv==='unit'?'Faculty / institute':'Institution')+'</th>'+Y.map(y=>`<th>${y}</th>`).join('')+'<th>Total</th>'+(st.role==='co'?'':'<th>Support, CZK m</th>');
+    $('#ux-tbl thead tr').innerHTML='<th class="l">'+(st.lv==='unit'?'Faculty / institute':'Institution')+'</th>'+Y.map(y=>`<th class="yr">${y}</th>`).join('')+'<th class="tc">Total</th>'+(st.role==='co'?'':'<th class="sc2">Support, CZK m</th>');
     const shown=st.all?list:list.slice(0,25);
     $('#ux-tbl tbody').innerHTML=shown.map(r=>{const si=st.sel.indexOf(r.k);return`<tr data-k="${esc(r.k)}" class="${si>=0?'sel':''}" style="${si>=0?`--selc:var(${colorOf.get(r.k)})`:''}" tabindex="0"><td class="l wide">${label(r)}<span class="pill">${r.type==='OTHER'?'other':r.type}</span></td>${Y.map(y=>`<td class="h ${r.n[y]?'':'z'}">${r.n[y]||'·'}</td>`).join('')}<td class="tot">${r.tot}</td>${st.role==='co'?'':`<td class="m">${fmt(r.sup/1e3,0)}</td>`}</tr>`}).join('');
     $('#ux-count').textContent=`${list.length} ${st.lv==='unit'?'units':'institutions'}; showing ${shown.length}.`;
