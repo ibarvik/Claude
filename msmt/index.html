@@ -95,6 +95,14 @@ html{scroll-behavior:smooth}
 .two h4{margin:0 0 4px 8px;font:600 14px/1.3 var(--body);color:var(--fg)}
 ul.src{margin:0;padding-left:1.2em;font-size:13px;color:var(--fg2);display:grid;gap:4px}
 .loading{font-size:13px;color:var(--muted);padding:10px}
+.sc{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;font:600 11px/1 var(--mono);color:#fff;margin:1px}
+.sc.co{background:none!important;box-shadow:inset 0 0 0 1.5px currentColor}
+table.pp td.rk{font-family:var(--mono);color:var(--muted);width:44px}
+table.pp td.h{min-width:40px;white-space:normal}
+table.pp td.n{font-family:var(--mono);font-weight:600;text-align:center}
+table.pp tr.det td{text-align:left;cursor:default;background:var(--bg);white-space:normal}
+table.pp tr.det ul{margin:4px 0;padding-left:1.2em;display:grid;gap:3px;font-size:12px;color:var(--fg2)}
+table.pp tr.det code{font-family:var(--mono);font-size:11px;color:var(--fg)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tip{transition:none}}
 </style>
 
@@ -264,8 +272,22 @@ ul.src{margin:0;padding-left:1.2em;font-size:13px;color:var(--fg2);display:grid;
   </section>
 
   <section id="people">
-    <h2>Investigators</h2>
-    <p>The register's open data (CEP) lists organisations but not the people who lead projects. Names are shown project by project in IS VaVaI and in TA ČR's Starfos search, and can be looked up there from the project finder above. A ranking of the most-funded investigators, as in the GA ČR overview, would need those names collected for all 3,087 projects; this version does not include it.</p>
+    <div class="eyebrow">Explorer · principal investigators and partner investigators · start years 2016–2026</div>
+    <h2>Investigators with the most MŠMT projects</h2>
+    <p>The register's open data lists organisations but not people. The names here come from <a href="https://starfos.tacr.cz/" target="_blank" rel="noopener">Starfos</a>, TA ČR's public search over the same register, which names the researcher at each participating organisation. The <b>principal investigator</b> (hlavní řešitel) works at the lead recipient; a <b>partner investigator</b> leads the part of a partner organisation. Filled badges mark principal-investigator roles, outlined badges partner roles.</p>
+    <div class="stats" role="list" id="pp-stats"></div>
+    <div class="ux-controls" role="group" aria-label="Investigator filters">
+      <div class="seg" aria-label="Role"><button type="button" data-pr="both" class="on" aria-pressed="true">PI + partner</button><button type="button" data-pr="l" aria-pressed="false">PI only</button><button type="button" data-pr="c" aria-pressed="false">Partner only</button></div>
+      <label class="fld"><span>Programme group</span><select id="pp-g"></select></label>
+      <label class="fld"><span>Search investigator or institution</span><input id="pp-q" type="search" placeholder="e.g. Novák, CEITEC, Fyzikální…" autocomplete="off"></label>
+    </div>
+    <div class="legend" id="pp-legend" style="padding:0"></div>
+    <div class="tablewrap">
+      <table id="pp-tbl" class="ux pp"><thead><tr><th class="l">Rank</th><th class="l">Investigator</th><th>Projects<span class="sub">PI + partner</span></th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="ux-foot"><span id="pp-count" class="note"></span><button type="button" id="pp-more" class="btn">Show the next tier</button></div>
+    <ul class="pts" id="pp-pts"></ul>
+    <p class="note" id="pp-note"></p>
   </section>
 
   <section id="findings">
@@ -436,6 +458,41 @@ function init(){
   hbars($('#c8'),{rows:frows,valFmt:r=>fmt(r.v)+' projects',tipFmt:r=>`<b>${r.label}</b><br>`+r.parts.filter(p=>p.v).map(p=>`<span class="dot" style="background:${p.c}"></span>${p.name}: <b>${p.v}</b>`).join('<br>')+`<br>Support: <b>CZK ${fmt(r.s,2)} bn</b>`});
   $('#c8').insertAdjacentHTML('afterbegin',`<div class="legend">${GROUPS.map(g=>`<span><i style="background:var(${g[2]})"></i>${g[1].split(' (')[0]}</span>`).join('')}</div>`);
   initUnits();initFinder();initToc();
+  fetch('people.json').then(r=>r.json()).then(initPeople).catch(()=>{$('#pp-tbl tbody').innerHTML='<tr><td colspan="3" class="l note">The investigator data could not be loaded. Reload the page to try again.</td></tr>'});
+}
+// ---- people
+const LETTER={OP:'O',INFRA:'I',EXC:'X',IE:'E',NPU:'S',EU:'P',OTH:'M'};
+function initPeople(PE){
+  const Y=[];for(let y=2016;y<=2026;y++)Y.push(y);
+  const st={r:'both',g:'',q:'',tier:3};
+  $('#pp-g').innerHTML='<option value="">All programmes</option>'+GROUPS.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
+  $('#pp-legend').innerHTML=GROUPS.map(g=>`<span><b class="sc" style="background:var(${g[2]})">${LETTER[g[0]]}</b>${g[1].split(' (')[0]}</span>`).join('')+`<span><b class="sc co" style="color:var(--fg2)">E</b>outlined = partner investigator</span>`;
+  $('#pp-tbl thead tr').innerHTML='<th class="l">Rank</th><th class="l">Investigator</th><th>Projects<span class="sub">PI + partner</span></th>'+Y.map(y=>`<th>${y}</th>`).join('');
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  PE.forEach(p=>p.idx=norm(p.name+' '+p.inst));
+  const open=new Set();
+  function draw(){
+    const q=norm(st.q.trim());
+    let list=PE.map(p=>{const ps=p.p.filter(x=>(st.r==='both'||x[4]===st.r)&&(!st.g||x[1]===st.g));return{p,ps,n:ps.length,l:ps.filter(x=>x[4]==='l').length}}).filter(o=>o.n>0);
+    list.sort((a,b)=>b.n-a.n||b.l-a.l||a.p.name.localeCompare(b.p.name,'cs'));
+    const rank=new Map();let prev=-1,r=0;list.forEach((o,i)=>{if(o.n!==prev){r=i+1;prev=o.n}o.rk=r});
+    const cnt={};list.forEach(o=>cnt[o.rk]=(cnt[o.rk]||0)+1);
+    let shown=q?list.filter(o=>o.p.idx.includes(q)):list.filter(o=>o.n>=st.tier);
+    const capped=shown.length>400;shown=shown.slice(0,400);
+    $('#pp-tbl tbody').innerHTML=shown.map((o,i)=>{const id='p'+PE.indexOf(o.p);
+      const cells=Y.map(y=>`<td class="h">${o.ps.filter(x=>x[0]===y).map(x=>`<b class="sc${x[4]==='c'?' co':''}" style="${x[4]==='c'?'color':'background'}:var(${GROUPS[GI[x[1]]][2]})" title="${esc(x[2])}">${LETTER[x[1]]}</b>`).join('')}</td>`).join('');
+      const det=open.has(id)?`<tr class="det"><td></td><td colspan="${Y.length+2}"><ul>${o.ps.map(x=>`<li><code>${esc(x[2])}</code> ${x[0]} · ${x[4]==='l'?'principal investigator':'partner investigator'} · ${esc(x[5])}<br>${esc(x[3])}</li>`).join('')}</ul></td></tr>`:'';
+      return`<tr data-id="${id}" tabindex="0" aria-expanded="${open.has(id)}"><td class="rk">${o.rk}${cnt[o.rk]>1?'=':''}</td><td class="l wide">${esc(o.p.name)}<span class="sub">${esc(o.p.inst)}</span></td><td class="n">${o.l===o.n||o.l===0?o.n:`${o.l} + ${o.n-o.l}`}</td>${cells}</tr>${det}`}).join('')||'<tr><td colspan="3" class="l note">Nobody matches. Try a surname without diacritics or a shorter institution name.</td></tr>';
+    const all=list.length;
+    $('#pp-count').textContent=q?`${shown.length} matching investigators${capped?' (first 400)':''}.`:`${capped?'First 400 of the ':''}${capped?'':shown.length+' '}investigators with ${st.tier} or more project${st.tier>1?'s':''}, of ${fmt(all)} in this selection.${capped?' Use the search to find anyone else.':''} Click a row to list the projects.`;
+    $('#pp-more').hidden=!!q||st.tier<=1;$('#pp-more').textContent=st.tier===3?'Show the next tier (2 projects)':'Show everyone';
+    $$('#pp-tbl tbody tr[data-id]').forEach(tr=>{const go=()=>{const id=tr.dataset.id;open.has(id)?open.delete(id):open.add(id);draw()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+  }
+  $$('[data-pr]').forEach(b=>b.onclick=()=>{$$('[data-pr]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});st.r=b.dataset.pr;draw()});
+  $('#pp-g').onchange=e=>{st.g=e.target.value;draw()};
+  let t;$('#pp-q').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{st.q=e.target.value;draw()},150)};
+  $('#pp-more').onclick=()=>{st.tier=st.tier===3?2:1;draw()};
+  draw();
 }
 
 // ---- units explorer
