@@ -243,7 +243,7 @@ table.pp tr.det code{font-family:var(--mono);font-size:11px;color:var(--fg)}
       <div class="seg" aria-label="Level"><button type="button" data-lv="unit" class="on" aria-pressed="true">Faculties &amp; institutes</button><button type="button" data-lv="inst" aria-pressed="false">Whole institutions</button></div>
       <div class="seg" aria-label="Type"><button type="button" data-ty="ALL" class="on" aria-pressed="true">All</button><button type="button" data-ty="UNI" aria-pressed="false">Universities</button><button type="button" data-ty="CAS" aria-pressed="false">CAS</button><button type="button" data-ty="OTHER" aria-pressed="false">Other</button></div>
       <label class="fld"><span>Programme group</span><select id="ux-g"></select></label>
-      <label class="fld"><span>Search</span><input id="ux-q" type="search" placeholder="e.g. Přírodovědecká, Brno, Fyzikální…" autocomplete="off"></label>
+      <label class="fld"><span>Search · a capital letter matches case</span><input id="ux-q" type="search" placeholder="e.g. Přírodovědecká, Brno, Fyzikální…" autocomplete="off"></label>
       <label class="fld"><span>Sort by</span><select id="ux-sort"><option value="n">Projects</option><option value="sup">Support</option><option value="name">Name</option></select></label>
     </div>
     <p class="note" style="margin-top:-4px">Click rows to compare them over time (up to 6).</p>
@@ -260,7 +260,7 @@ table.pp tr.det code{font-family:var(--mono);font-size:11px;color:var(--fg)}
     <h2>Project finder</h2>
     <p>Search all MŠMT projects starting 2016–2026 by title (Czech or English), code or organisation. The table starts with the largest.</p>
     <div class="ux-controls">
-      <label class="fld"><span>Search</span><input id="pf-q" type="search" placeholder="e.g. CEITEC, quantum, LUAUS, Ostrava…" autocomplete="off"></label>
+      <label class="fld"><span>Search · a capital letter matches case</span><input id="pf-q" type="search" placeholder="e.g. CEITEC, quantum, LUAUS, Ostrava…" autocomplete="off"></label>
       <label class="fld"><span>Programme group</span><select id="pf-g"></select></label>
       <label class="fld"><span>Start year</span><select id="pf-y"></select></label>
     </div>
@@ -284,7 +284,7 @@ table.pp tr.det code{font-family:var(--mono);font-size:11px;color:var(--fg)}
     <div class="ux-controls" role="group" aria-label="Investigator filters">
       <div class="seg" aria-label="Role"><button type="button" data-pr="both" class="on" aria-pressed="true">PI + partner</button><button type="button" data-pr="l" aria-pressed="false">PI only</button><button type="button" data-pr="c" aria-pressed="false">Partner only</button></div>
       <label class="fld"><span>Programme group</span><select id="pp-g"></select></label>
-      <label class="fld"><span>Search investigator or institution</span><input id="pp-q" type="search" placeholder="e.g. Novák, CEITEC, Fyzikální…" autocomplete="off"></label>
+      <label class="fld"><span>Search investigator or institution · a capital letter matches case</span><input id="pp-q" type="search" placeholder="e.g. Novák, CEITEC, Fyzikální…" autocomplete="off"></label>
     </div>
     <div class="legend" id="pp-legend" style="padding:0"></div>
     <div class="tablewrap">
@@ -332,6 +332,9 @@ const GROUPS=[['OP','EU operational programmes (OP VVV, OP JAK)','--s1'],['INFRA
 const GI=Object.fromEntries(GROUPS.map((g,i)=>[g[0],i]));
 const gcol=g=>`var(${GROUPS[GI[g]][2]})`;
 const fmt=(n,d=0)=>n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+// Smart-case search: a query with a capital letter matches case; diacritics are ignored either way.
+const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const matcher=q=>{const terms=fold(q.trim()).split(/\s+/).filter(Boolean);return terms.length?(txt=>terms.every(t=>(/[A-Z]/.test(t)?txt:txt.toLowerCase()).includes(/[A-Z]/.test(t)?t:t.toLowerCase()))):null};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
 function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v||1)));for(const m of [1,1.5,2,2.5,3,4,5,6,8,10])if(m*p>=v)return m*p}
@@ -480,24 +483,22 @@ function initPeople(PE){
   $('#pp-g').innerHTML='<option value="">All programmes</option>'+GROUPS.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
   $('#pp-legend').innerHTML=GROUPS.map(g=>`<span><b class="sc" style="background:var(${g[2]})">${LETTER[g[0]]}</b>${g[1].split(' (')[0]}</span>`).join('')+`<span><b class="sc co" style="color:var(--fg2)">E</b>outlined = partner investigator</span>`;
   $('#pp-tbl thead tr').innerHTML='<th class="l">Rank</th><th class="l">Investigator</th><th>Projects<span class="sub">PI + partner</span></th>'+Y.map(y=>`<th>${y}</th>`).join('');
-  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  PE.forEach(p=>p.idx=norm(p.name+' '+p.inst));
+  PE.forEach(p=>p.idx=fold(p.name+' '+p.inst));
   const open=new Set();
   function draw(){
-    const q=norm(st.q.trim());
     let list=PE.map(p=>{const ps=p.p.filter(x=>(st.r==='both'||x[4]===st.r)&&(!st.g||x[1]===st.g));return{p,ps,n:ps.length,l:ps.filter(x=>x[4]==='l').length}}).filter(o=>o.n>0);
     list.sort((a,b)=>b.n-a.n||b.l-a.l||a.p.name.localeCompare(b.p.name,'cs'));
     const rank=new Map();let prev=-1,r=0;list.forEach((o,i)=>{if(o.n!==prev){r=i+1;prev=o.n}o.rk=r});
     const cnt={};list.forEach(o=>cnt[o.rk]=(cnt[o.rk]||0)+1);
-    let shown=q?list.filter(o=>o.p.idx.includes(q)):list.filter(o=>o.n>=st.tier);
+    const mq=matcher(st.q);let shown=mq?list.filter(o=>mq(o.p.idx)):list.filter(o=>o.n>=st.tier);
     const capped=shown.length>400;shown=shown.slice(0,400);
     $('#pp-tbl tbody').innerHTML=shown.map((o,i)=>{const id='p'+PE.indexOf(o.p);
       const cells=Y.map(y=>`<td class="h">${o.ps.filter(x=>x[0]===y).map(x=>`<b class="sc${x[4]==='c'?' co':''}" style="${x[4]==='c'?'color':'background'}:var(${GROUPS[GI[x[1]]][2]})" title="${esc(x[2])}">${LETTER[x[1]]}</b>`).join('')}</td>`).join('');
       const det=open.has(id)?`<tr class="det"><td></td><td colspan="${Y.length+2}"><ul>${o.ps.map(x=>`<li><code>${esc(x[2])}</code> ${x[0]} · ${x[4]==='l'?'principal investigator':'partner investigator'} · ${esc(x[5])}<br>${esc(x[3])}</li>`).join('')}</ul></td></tr>`:'';
       return`<tr data-id="${id}" tabindex="0" aria-expanded="${open.has(id)}"><td class="rk">${o.rk}${cnt[o.rk]>1?'=':''}</td><td class="l wide">${esc(o.p.name)}<span class="sub">${esc(o.p.inst)}</span></td><td class="n">${o.l===o.n||o.l===0?o.n:`${o.l} + ${o.n-o.l}`}</td>${cells}</tr>${det}`}).join('')||'<tr><td colspan="3" class="l note">Nobody matches. Try a surname without diacritics or a shorter institution name.</td></tr>';
     const all=list.length;
-    $('#pp-count').textContent=q?`${shown.length} matching investigators${capped?' (first 400)':''}.`:`${capped?'First 400 of the ':''}${capped?'':shown.length+' '}investigators with ${st.tier} or more project${st.tier>1?'s':''}, of ${fmt(all)} in this selection.${capped?' Use the search to find anyone else.':''} Click a row to list the projects.`;
-    $('#pp-more').hidden=!!q||st.tier<=1;$('#pp-more').textContent=st.tier===3?'Show the next tier (2 projects)':'Show everyone';
+    $('#pp-count').textContent=mq?`${shown.length} matching investigators${capped?' (first 400)':''}.`:`${capped?'First 400 of the ':''}${capped?'':shown.length+' '}investigators with ${st.tier} or more project${st.tier>1?'s':''}, of ${fmt(all)} in this selection.${capped?' Use the search to find anyone else.':''} Click a row to list the projects.`;
+    $('#pp-more').hidden=!!mq||st.tier<=1;$('#pp-more').textContent=st.tier===3?'Show the next tier (2 projects)':'Show everyone';
     $$('#pp-tbl tbody tr[data-id]').forEach(tr=>{const go=()=>{const id=tr.dataset.id;open.has(id)?open.delete(id):open.add(id);draw()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
   }
   $$('[data-pr]').forEach(b=>b.onclick=()=>{$$('[data-pr]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});st.r=b.dataset.pr;draw()});
@@ -523,7 +524,7 @@ function initUnits(){
       if(st.role!=='co'){const r=get(p[6]);r.n[p[3]]=(r.n[p[3]]||0)+1;r.tot++;r.sup+=p[7]}
       if(st.role!=='lead'){const seen=new Set();p[11].forEach(i=>{const k=key(i);if(st.lv==='inst'&&(k===leadK||seen.has(k)))return;seen.add(k);const r=get(i);r.n[p[3]]=(r.n[p[3]]||0)+1;r.tot++})}});
     let list=[...rows.values()].filter(r=>r.tot>0&&(st.ty==='ALL'||r.type===st.ty));
-    if(st.q){const q=st.q.toLowerCase();list=list.filter(r=>(r.inst+' '+r.unit+' '+r.reg).toLowerCase().includes(q))}
+    const mq=matcher(st.q);if(mq)list=list.filter(r=>mq(fold(r.inst+' '+r.unit+' '+r.reg)));
     list.sort((a,b)=>st.sort==='name'?(a.inst+a.unit).localeCompare(b.inst+b.unit,'cs'):st.sort==='sup'?b.sup-a.sup||b.tot-a.tot:b.tot-a.tot||b.sup-a.sup);
     return list}
   function label(r){return r.unit&&r.unit!=='(celá instituce)'?`${esc(r.unit)}<span class="sub">${esc(r.inst)}</span>`:r.unit==='(celá instituce)'&&r.type==='UNI'?`University-wide<span class="sub">${esc(r.inst)}</span>`:esc(r.inst)}
@@ -558,12 +559,11 @@ function initFinder(){
   const U=D.units,P=D.projects;let lim=50;
   $('#pf-g').innerHTML='<option value="">All programmes</option>'+GROUPS.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('');
   $('#pf-y').innerHTML='<option value="">All years</option>'+Array.from({length:11},(_,i)=>2016+i).map(y=>`<option>${y}</option>`).join('');
-  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  P.forEach(p=>{const u=U[p[6]];p.idx=norm([p[0],p[5],p[12],u[1],u[2],u[3],p[2],D.progs[p[1]]?.en||''].join(' '))});
+  P.forEach(p=>{const u=U[p[6]];p.idx=fold([p[0],p[5],p[12],u[1],u[2],u[3],p[2],D.progs[p[1]]?.en||''].join(' '))});
   const sorted=P.slice().sort((a,b)=>b[7]-a[7]);
-  const draw=()=>{const q=norm($('#pf-q').value.trim()),g=$('#pf-g').value,y=+$('#pf-y').value;
-    const terms=q.split(/\s+/).filter(Boolean);
-    const list=sorted.filter(p=>(!g||p.g===g)&&(!y||p[3]===y)&&terms.every(t=>p.idx.includes(t)));
+  const draw=()=>{const mq=matcher($('#pf-q').value),g=$('#pf-g').value,y=+$('#pf-y').value;
+
+    const list=sorted.filter(p=>(!g||p.g===g)&&(!y||p[3]===y)&&(!mq||mq(p.idx)));
     $('#pf-tbl tbody').innerHTML=list.slice(0,lim).map(p=>{const u=U[p[6]];const prog=D.progs[p[1]]?.en||p[1];
       return`<tr><td class="m"><span class="dot" style="background:${gcol(p.g)}"></span><a href="https://www.isvavai.cz/cep?s=jednoduche-vyhledavani&ss=detail&h=${encodeURIComponent(p[0])}" target="_blank" rel="noopener">${esc(p[0])}</a></td><td class="l wide">${esc(p[5])}<span class="sub">${esc(u[1])}${u[2]!=='(celá instituce)'?' · '+esc(u[2]):''} · ${esc(p[2]||prog)}${p[11].length?` · +${p[11].length} partner${p[11].length>1?'s':''}`:''}</span></td><td>${p[3]}–${p[4]}</td><td class="m">${fmt(p[7]/1e3,p[7]<1e4?2:1)}</td><td>${p[10]||'·'}</td></tr>`}).join('')||'<tr><td colspan="5" class="l note">No project matches. Try fewer words or another programme group.</td></tr>';
     $('#pf-count').textContent=`${fmt(list.length)} projects match; showing ${Math.min(lim,list.length)}.`;$('#pf-more').hidden=list.length<=lim};
