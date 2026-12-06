@@ -43,6 +43,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .names .hd{color:var(--mute);font-size:12px}
 .names .mam{background:var(--accbg);color:var(--acc);font-weight:600}
 .names .ref{font-weight:600}
+.names button.nm{display:flex;align-items:center;gap:6px;width:100%;height:var(--rh);padding:0 8px;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;min-height:0;cursor:pointer;white-space:nowrap;overflow:hidden}
+.names button.nm span{overflow:hidden;text-overflow:ellipsis}
+.names button.nm::before{content:"";flex:none;width:9px;height:9px;border:1.5px solid var(--mute);border-radius:2px}
+.names button.nm[aria-pressed=true]::before{background:var(--ice);border-color:var(--ice)}
+.names button.nm:hover{background:var(--line)}
+.names .mam button.nm,.names button.nm.mam{color:var(--acc);font-weight:600}
+.names button.nm:focus-visible{outline:2px solid var(--ice);outline-offset:-2px}
+.cbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.cbar b{font-weight:600}.cbar button{min-height:36px;font-size:14px}
 #sc{overflow-x:auto;overflow-y:hidden}
 #inner{position:relative}
 #cv{position:sticky;left:0;display:block;cursor:crosshair}
@@ -99,6 +108,7 @@ a{color:var(--ice)}
  <span class="chk"><input type="checkbox" id="dots"><label for="dots">Dots for identical residues</label></span>
 </div>
 <div class="viewer">
+ <div class="cbar" id="cbar"></div>
  <canvas id="ov" aria-label="Overview of the whole alignment; click to move the view" tabindex="0"></canvas>
  <div class="grid"><div class="names" id="names"></div><div id="sc"><div id="inner"><canvas id="cv" tabindex="0" aria-label="Alignment; click a column to see every species' residue"></canvas></div></div></div>
  <div class="status" id="status">Click a column to inspect it. Scroll sideways, or click the overview strip above.</div>
@@ -246,15 +256,23 @@ function applyMam(){
 }
 
 /* ---------- derived ---------- */
-let vis=[],cons=[],dom=[],refRow=-1;
+let vis=[],cons=[],dom=[],refRow=-1,csel=new Set(store.get("csel",[])),crows=[];
 function idOf(n){return seqs.findIndex(s=>s.name==n)}
 function pid(a,b){let s=0,t=0;const A=rows[a],B=rows[b];for(let c=0;c<L;c++){if(A[c]!="-"&&B[c]!="-"){t++;if(A[c]==B[c])s++}}return t?100*s/t:0}
 function posAt(r,c){if(rows[r][c]=="-")return 0;let p=0;for(let k=0;k<=c;k++)if(rows[r][k]!="-")p++;return p}
 function colOfPos(r,p){let q=0;for(let c=0;c<L;c++)if(rows[r][c]!="-"&&++q==p)return c;return -1}
+function calcCons(){const s=vis.filter(i=>csel.has(seqs[i].name));crows=s.length>=2?s:vis;
+ cons=[];for(let c=0;c<L;c++){const cnt={};let best=0;for(const i of crows){const a=rows[i][c];if(a!="-"){cnt[a]=(cnt[a]||0)+1;if(cnt[a]>best)best=cnt[a]}}cons.push(best/crows.length)}
+ const n=vis.filter(i=>csel.has(seqs[i].name)).length,sub=crows!==vis;let full=0,occ=0;for(let c=0;c<L;c++){if(cons[c]==1)full++;if(crows.some(i=>rows[i][c]!="-"))occ++}
+ $("cbar").innerHTML=`<span>Conservation from <b>${sub?n+" selected species":"all "+vis.length+" species shown"}</b>${n==1?" (select at least two)":""} · ${full} of ${occ} occupied columns identical in all of them.</span><span class="note">Click species names to choose.</span>`+(n?`<button id="cClr">Use all species</button>`:"")}
+function namesHTML(){return`<div class="hd">${esc(refName)} numbering</div><div class="hd">Domains</div>`+vis.map(r=>`<div class="${seqs[r].mam||seqs[r].mamf?"mam":""} ${r==refRow?"ref":""}" style="padding:0"><button class="nm" data-n="${esc(seqs[r].name)}" aria-pressed="${csel.has(seqs[r].name)}" title="${esc(seqs[r].sci||seqs[r].name)}: click to include in or exclude from conservation"><span>${esc(seqs[r].name)}${seqs[r].mam?" †":""}</span></button></div>`).join("")+`<div class="hd" style="height:${CONS}px;line-height:${CONS}px">Conservation${crows!==vis?" · "+crows.length:""}</div>`}
+function toggleC(n){if(csel.has(n))csel.delete(n);else csel.add(n);store.set("csel",[...csel]);calcCons();$("names").innerHTML=namesHTML();draw();if(selCol>=0)select(selCol);const b=$("names").querySelector(`button[data-n="${CSS.escape(n)}"]`);if(b)b.focus()}
+$("names").addEventListener("click",e=>{const b=e.target.closest("button.nm");if(b)toggleC(b.dataset.n)});
+$("cbar").addEventListener("click",e=>{if(e.target.id=="cClr"){csel.clear();store.set("csel",[]);calcCons();$("names").innerHTML=namesHTML();draw();if(selCol>=0)select(selCol)}});
 function afterAlign(){
  vis=seqs.map((s,i)=>i).filter(i=>!hidden.has(seqs[i].name));
  if(idOf(refName)<0||hidden.has(refName))refName=seqs[vis[0]].name;refRow=idOf(refName);
- cons=[];for(let c=0;c<L;c++){const cnt={};let best=0;for(const i of vis){const a=rows[i][c];if(a!="-"){cnt[a]=(cnt[a]||0)+1;if(cnt[a]>best)best=cnt[a]}}cons.push(best/vis.length)}
+ calcCons();
  const h=idOf("Human"),D=[["ANK1",72,114,0],["ANK2",115,161,0],["ANK3",162,207,0],["ANK4",208,243,0],["ANK5",244,292,0],["ANK6",293,319,0],["S1",391,409,1],["S2",430,452,1],["S3",469,487,1],["S4",494,514,1],["S5",535,556,1],["Pore region",557,620,2],["S6",621,641,1]];
  const tp=SP[0].seq.indexOf("IWKLQK");if(tp>=0)D.push(["TRP box",tp+1,tp+6,3]);
  dom=D.map(([n,a,b,k])=>({n,k,c0:colOfPos(h,a),c1:colOfPos(h,b)}));
@@ -283,14 +301,14 @@ function draw(){
   g.fillStyle=d.k==1||d.k==3?P.bg:P.ink;g.font="600 11px 'IBM Plex Sans',sans-serif";const tw=g.measureText(d.n).width;if(tw<w-6){const cx=Math.min(Math.max(a+w/2,tw/2+4),W-tw/2-4);if(cx>a+tw/2&&cx<a+w-tw/2)g.fillText(d.n,cx,RH*1.5)}}
  g.font="600 12px 'IBM Plex Mono',monospace";
  for(const c of motifCols){if(c>=c0&&c<c1){g.fillStyle=P.d?"rgba(124,193,222,.22)":"rgba(31,95,122,.13)";g.fillRect(X(c),TOP,CW,vis.length*RH)}}
- vis.forEach((r,k)=>{const y=TOP+k*RH,row=rows[r];if(seqs[r].mam||seqs[r].mamf){g.fillStyle=P.accbg;g.fillRect(0,y,W,RH)}
+ vis.forEach((r,k)=>{const y=TOP+k*RH,row=rows[r],dim=crows!==vis&&!crows.includes(r);g.globalAlpha=1;if(seqs[r].mam||seqs[r].mamf){g.fillStyle=P.accbg;g.fillRect(0,y,W,RH)}
   for(let c=c0;c<c1;c++){const a=row[c],x=X(c);
    if(a=="-"){g.fillStyle=P.line;g.fillRect(x+2,y+RH/2,CW-4,1);continue}
    const same=r!=refRow&&a==ref[c];
    if(scheme=="cons"){const v=cons[c];g.fillStyle=P.d?`rgba(124,193,222,${(v-.3)*1.1})`:`rgba(31,95,122,${(v-.3)*.9})`;g.fillRect(x,y+1,CW,RH-2);g.fillStyle=v>.8?(P.d?"#0f151a":"#fff"):P.ink}
    else if(scheme=="diff"){if(r==refRow||same){g.fillStyle=P.mute}else{const col=(RC[a]||[P.ink,P.ink])[P.d?1:0];g.fillStyle=col;g.globalAlpha=.85;g.fillRect(x,y+1,CW,RH-2);g.globalAlpha=1;g.fillStyle="#fff"}}
    else g.fillStyle=(RC[a]||[P.ink,P.ink])[P.d?1:0];
-   g.fillText($("dots").checked&&same?"·":a,x+CW/2,y+RH/2+1)}});
+   g.fillText($("dots").checked&&same?"·":a,x+CW/2,y+RH/2+1)}if(dim){g.fillStyle=P.bg;g.globalAlpha=.65;g.fillRect(0,y,W,RH);g.globalAlpha=1}});
  const yc=TOP+vis.length*RH;g.fillStyle=P.line;g.fillRect(0,yc,W,1);
  for(let c=c0;c<c1;c++){const v=cons[c],h=(CONS-6)*v;g.fillStyle=v==1?P.ink:P.mute;g.fillRect(X(c)+1,yc+CONS-2-h,CW-2,h)}
  if(selCol>=c0&&selCol<c1){g.strokeStyle=P.ink;g.lineWidth=2;g.strokeRect(X(selCol)+1,RH,CW-2,H-RH-1)}
@@ -308,7 +326,7 @@ function colAt(ev){const r=cv.getBoundingClientRect();return Math.floor((ev.clie
 function rowAt(ev){const r=cv.getBoundingClientRect();const k=Math.floor((ev.clientY-r.top-TOP)/RH);return k>=0&&k<vis.length?vis[k]:-1}
 function lab(r,c){const a=rows[r][c];return a=="-"?"gap":a+posAt(r,c)}
 cv.addEventListener("mousemove",e=>{const c=colAt(e),r=rowAt(e);if(c<0||c>=L)return;
- $("status").textContent=`Column ${c+1} · ${refName} ${lab(refRow,c)}`+(r>=0&&r!=refRow?` · ${seqs[r].name} ${lab(r,c)}`:"")+` · ${Math.round(cons[c]*100)}% share the commonest residue`+(dom.find(d=>c>=d.c0&&c<=d.c1)?` · ${dom.find(d=>c>=d.c0&&c<=d.c1).n}`:"")});
+ $("status").textContent=`Column ${c+1} · ${refName} ${lab(refRow,c)}`+(r>=0&&r!=refRow?` · ${seqs[r].name} ${lab(r,c)}`:"")+` · ${Math.round(cons[c]*100)}% of ${crows===vis?"species shown":crows.length+" selected"} share the commonest residue`+(dom.find(d=>c>=d.c0&&c<=d.c1)?` · ${dom.find(d=>c>=d.c0&&c<=d.c1).n}`:"")});
 cv.addEventListener("click",e=>{const c=colAt(e);if(c>=0&&c<L)select(c)});
 cv.addEventListener("keydown",e=>{if(e.key=="ArrowRight"||e.key=="ArrowLeft"){e.preventDefault();select(Math.max(0,Math.min(L-1,(selCol<0?Math.floor(sc.scrollLeft/CW):selCol)+(e.key=="ArrowRight"?1:-1))),true)}});
 function select(c,scroll){selCol=c;if(scroll)ensure(c);draw();
@@ -322,7 +340,7 @@ const ro=new ResizeObserver(()=>{draw();drawTree()});ro.observe(sc);
 
 /* ---------- panels ---------- */
 function renderAll(){
- $("names").innerHTML=`<div class="hd">${esc(refName)} numbering</div><div class="hd">Domains</div>`+vis.map(r=>`<div class="${seqs[r].mam||seqs[r].mamf?"mam":""} ${r==refRow?"ref":""}" title="${esc(seqs[r].sci||seqs[r].name)}">${esc(seqs[r].name)}${seqs[r].mam?" †":""}</div>`).join("")+`<div class="hd" style="height:${CONS}px;line-height:${CONS}px">Conservation</div>`;
+ $("names").innerHTML=namesHTML();
  $("refSel").innerHTML=vis.map(r=>`<option${r==refRow?" selected":""}>${esc(seqs[r].name)}</option>`).join("");
  $("scheme").value=scheme;
  const leg=scheme=="chem"?Object.entries({AILMFWV:"hydrophobic",KR:"positive",DE:"negative",NQST:"polar",C:"cysteine",G:"glycine",P:"proline",HY:"aromatic H, Y"}).map(([k,n])=>`<span><i style="background:${CH[k][dark()?1:0]}"></i>${k} ${n}</span>`).join(""):scheme=="diff"?"<span>Coloured cells differ from the reference row; grey letters match it.</span>":"<span>Darker cells: more species share the commonest residue in that column.</span>";
