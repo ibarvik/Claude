@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRPV2 alignment with mammoth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lab instrument, clinical and exact, with one warm note for the mammoth.
+   IDEA: an alignment sheet pinned beside a specimen drawer: residues in a ruled grid, the mammoth row tagged in fur-brown.
+   PICTURE: the live alignment itself, with a whole-protein overview strip and domain track above it.
+   COLOUR and TYPE: permafrost white and deep ink, residue chemistry colours, fur-ochre accent only for the mammoth; IBM Plex Sans + Plex Mono for residues.
+   LAYOUT: tool first under a short title; mammoth workbench and elephant sites side by side; identity matrix and tree; species and exports; sources. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f7,#0f151a);--ink:light-dark(#122029,#e3e9ed);--mute:light-dark(#5b6b75,#93a3ad);--panel:light-dark(#ffffff,#172028);--line:light-dark(#d6dde1,#2a3742);--acc:light-dark(#9b5a1c,#e3a462);--accbg:light-dark(#f6ebdf,#33261a);--ice:light-dark(#1f5f7a,#7cc1de);--sel:light-dark(#122029,#ffffff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:700;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.2;margin:0 0 8px}
+p{margin:0 0 10px;max-width:72ch}
+.lede{color:var(--mute);font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:18px}
+.figs div{background:var(--panel);padding:12px 14px}.figs b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.figs span{font-size:13px;color:var(--mute)}
+.figs .m b{color:var(--acc)}
+.tool{padding-top:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;margin-bottom:10px}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
+select,input[type=text],input[type=number],textarea{font:16px "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px}
+textarea{font-family:"IBM Plex Mono",monospace;font-size:14px;width:100%;resize:vertical}
+button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--ink)}
+.viewer{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#ov{display:block;width:100%;height:56px;cursor:pointer;border-bottom:1px solid var(--line);touch-action:none}
+.grid{display:grid;grid-template-columns:clamp(96px,17vw,170px) minmax(0,1fr)}
+.names{border-right:1px solid var(--line);font-size:13px}
+.names div{height:var(--rh);line-height:var(--rh);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.names .hd{color:var(--mute);font-size:12px}
+.names .mam{background:var(--accbg);color:var(--acc);font-weight:600}
+.names .ref{font-weight:600}
+#sc{overflow-x:auto;overflow-y:hidden}
+#inner{position:relative}
+#cv{position:sticky;left:0;display:block;cursor:crosshair}
+.status{font:13px "IBM Plex Mono",monospace;padding:8px 12px;border-top:1px solid var(--line);color:var(--mute);min-height:38px;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.detail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px;margin-top:12px;font-size:14px}
+.detail div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
+.detail code{font:600 14px "IBM Plex Mono",monospace}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+.card.m{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.note{font-size:14px;color:var(--mute)}
+.warn{font-size:14px;color:#b3261e;min-height:1.2em}
+:root[data-theme=dark] .warn{color:#ff8a80}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .warn{color:#ff8a80}}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 7px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.l,th.l{text-align:left}
+.res{font:600 14px "IBM Plex Mono",monospace}
+.pick{min-height:36px;padding:0 10px;font:600 14px "IBM Plex Mono",monospace}
+.pick.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.scroll{overflow-x:auto}
+.mx td{padding:4px 5px;font-size:12.5px;text-align:center;min-width:42px}
+.mx th{font-size:12.5px}
+.fig{position:relative;min-height:440px;margin-top:20px;max-width:760px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.chips{display:flex;flex-wrap:wrap;gap:4px 14px}
+.grp{margin:10px 0 2px;font-size:13px;color:var(--mute)}
+.x{min-height:32px;padding:0 8px;font-size:13px}
+.src li{margin:3px 0;font-size:14px}
+a{color:var(--ice)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.w1{width:150px}.w2{width:200px}.vl{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+@media(max-width:600px){.bar label.f{flex:1 1 140px;max-width:100%}.bar label.f>*{width:100%}}
+@media(prefers-reduced-motion:no-preference){#sc{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>TRPV2 aligned across 16 species and the woolly mammoth</h1>
+<p class="lede">The TRPV2 ion channel aligned in your browser from NCBI RefSeq sequences. Pick species, colour by chemistry or by difference from a reference, click any column for its residues, and edit the mammoth row from variants called in mammoth genomes.</p>
+<div class="figs" id="figs"><div><b>…</b><span>Aligning sequences</span></div></div>
+</div></header>
+
+<section class="band tool"><div class="wrap">
+<div class="bar">
+ <label class="f">Colour<select id="scheme"><option value="chem">Chemistry</option><option value="diff">Differences from reference</option><option value="cons">Conservation</option></select></label>
+ <label class="f">Reference<select id="refSel"></select></label>
+ <label class="f">Go to reference residue<input id="jump" type="number" min="1" inputmode="numeric" placeholder="e.g. 600" class="w1"></label>
+ <label class="f">Find motif or regex in reference<input id="motif" type="text" placeholder="e.g. GLGD or W.LQ" autocomplete="off" spellcheck="false" class="w2"></label>
+ <span class="chk"><input type="checkbox" id="dots"><label for="dots">Dots for identical residues</label></span>
+</div>
+<div class="viewer">
+ <canvas id="ov" aria-label="Overview of the whole alignment; click to move the view" tabindex="0"></canvas>
+ <div class="grid"><div class="names" id="names"></div><div id="sc"><div id="inner"><canvas id="cv" tabindex="0" aria-label="Alignment; click a column to see every species' residue"></canvas></div></div></div>
+ <div class="status" id="status">Click a column to inspect it. Scroll sideways, or click the overview strip above.</div>
+</div>
+<div class="legend" id="legend"></div>
+<div id="detailBox"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div class="card m">
+ <h2>Woolly mammoth workbench</h2>
+ <p class="note">No woolly mammoth TRPV2 protein is deposited in NCBI Protein or UniProt (searched 6 December 2026). The mammoth row therefore starts as a copy of a living elephant's sequence, its closest relatives. Enter variants called from mammoth genomes, numbered on the template, and the row and every statistic update.</p>
+ <div class="bar">
+  <label class="f">Template<select id="tmpl"><option value="Asian elephant">Asian elephant (Elephas)</option><option value="African elephant">African elephant (Loxodonta)</option></select></label>
+ </div>
+ <label class="vl" for="vars">Variants: substitutions <code>R45G</code>, deletions <code>P52del</code> or <code>50_52del</code>, insertions <code>45_46insAK</code></label>
+ <textarea id="vars" rows="3" spellcheck="false" placeholder="R45G C48R"></textarea>
+ <div class="warn" id="vwarn"></div>
+ <div class="row"><button class="pri" id="applyV">Apply variants</button><button id="clearV">Clear</button><button id="copyMam">Copy mammoth FASTA</button></div>
+ <label class="vl" for="fullMam">Or paste a complete mammoth TRPV2 protein (replaces template and variants)</label>
+ <textarea id="fullMam" rows="2" spellcheck="false" placeholder="MTSPSS…"></textarea>
+ <div class="row"><button id="useFull">Use this sequence</button></div>
+ <p class="note" id="mamSum"></p>
+</div>
+<div class="card">
+ <h2>Where the two elephants disagree</h2>
+ <p class="note">At these columns the mammoth's state cannot be copied from a living elephant with confidence. Outgroups hint at the ancestral residue. Click a residue to set the mammoth to it; the variant list fills in.</p>
+ <div class="scroll"><table id="eleT"></table></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Percent identity and similarity tree</h2>
+<p class="note">Identity is counted over columns where both sequences have a residue. The tree is UPGMA clustering of percent difference among the species shown: a guide to similarity, not a dated phylogeny.</p>
+<div>
+ <div class="scroll"><table class="mx" id="mx"></table></div>
+ <div class="fig" id="treeFig"><svg id="tree" role="img" aria-label="UPGMA tree of TRPV2 similarity"></svg></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+ <h2>Species shown</h2>
+ <div class="row"><button id="pAll">All</button><button id="pMam">Mammals</button><button id="pAfro">Afrotheria with human</button></div>
+ <div id="spList"></div>
+</div>
+<div>
+ <h2>Add sequences and export</h2>
+ <label class="f" for="addF">Paste protein FASTA (one or more records); the whole set is realigned</label>
+ <textarea id="addF" rows="5" spellcheck="false" placeholder=">Hyrax TRPV2&#10;MTSP…"></textarea>
+ <div class="warn" id="addW"></div>
+ <div class="row"><button class="pri" id="addB">Add and realign</button></div>
+ <div class="row"><button id="cpF">Copy alignment as FASTA</button><button id="cpC">Copy as Clustal</button></div>
+ <p class="note" id="cpMsg" aria-live="polite"></p>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<h2>Sources and method</h2>
+<p class="note">Protein sequences are NCBI RefSeq records fetched 6 December 2026 (isoform 1 or X1 where several exist). Domain positions are UniProt features of human TRPV2 (Q9Y5S1): ankyrin repeats 1–6, transmembrane helices S1–S6 and the S5–S6 pore region; the TRP box is the IWKLQK motif. Alignment is progressive: 3-mer distances, a UPGMA guide tree, then profile–profile Gotoh alignment with BLOSUM62, gap opening 11 and extension 1, end gaps opened free. Check publication figures against MAFFT or Clustal Omega. The two elephant RefSeq models differ at 17 residues, seven clustered at 42–52 near the disordered N-terminus; some may be gene-model errors rather than real differences.</p>
+<ul class="src" id="srcs"></ul>
+<p class="note">Mammoth genome studies to draw variants from: Lynch et al. 2015, <a href="https://doi.org/10.1016/j.celrep.2015.06.027">Cell Reports 12:217</a>; Díez-del-Molino et al. 2023, <a href="https://doi.org/10.1016/j.cub.2023.03.084">Current Biology 33:1753</a>.</p>
+</div></footer>
+
+<script>
+const SP=[{"id":"huma0","name":"Human","sci":"Homo sapiens","grp":"Primates","acc":"NP_057197.2","seq":"MTSPSSSPVFRLETLDGGQEDGSEADRGKLDFGSGLPPMESQFQGEDRKFAPQIRVNLNYRKGTGASQPDPNRFDRDRLFNAVSRGVPEDLAGLPEYLSKTSKYLTDSEYTEGSTGKTCLMKAVLNLKDGVNACILPLLQIDRDSGNPQPLVNAQCTDDYYRGHSALHIAIEKRSLQCVKLLVENGANVHARACGRFFQKGQGTCFYFGELPLSLAACTKQWDVVSYLLENPHQPASLQATDSQGNTVLHALVMISDNSAENIALVTSMYDGLLQAGARLCPTVQLEDIRNLQDLTPLKLAAKEGKIEIFRHILQREFSGLSHLSRKFTEWCYGPVRVSLYDLASVDSCEENSVLEIIAFHCKSPHRHRMVVLEPLNKLLQAKWDLLIPKFFLNFLCNLIYMFIFTAVAYHQPTLKKQAAPHLKAEVGNSMLLTGHILILLGGIYLLVGQLWYFWRRHVFIWISFIDSYFEILFLFQALLTVVSQVLCFLAIEWYLPLLVSALVLGWLNLLYYTRGFQHTGIYSVMIQKVILRDLLRFLLIYLVFLFGFAVALVSLSQEAWRPEAPTGPNATESVQPMEGQEDEGNGAQYRGILEASLELFKFTIGMGELAFQEQLHFRGMVLLLLLAYVLLTYILLLNMLIALMSETVNSVATDSWSIWKLQKAISVLEMENGYWWCRKKQRAGVMLTVGTKPDGSPDERWCFRVEEVNWASWEQTLPTLCEDPSGAGVPRTLENPVLASPPKEDEDGASEENYVPVQLLQSN"},{"id":"chim1","name":"Chimpanzee","sci":"Pan troglodytes","grp":"Primates","acc":"XP_063655012.1","seq":"MTSPSSSPVFRLETLDGGQEDGSEADRGKLDFGSGLPPMESQFQGEDRKFAPQIRVNLNYRKGTGASQPDPNRFDRDRLFNAVSRGVPEDLAGLPEYLSKTSKYLTDSEYTEGSTGKTCLMKAVLNLKDGVNACILPLLQIDRDSGNPQPLVNAQCTDDYYRGHSALHIAIEKRSLQCVKLLVENGANVHARACGRFFQKGQGTCFYFGELPLSLAACTKQWDVVSYLLENPHQPASLQATDSQGNTVLHALVMISDNSAENIALVTSMYDGLLQAGARLCPTVQLEDICNLQDLTPLKLAAKEGKIEIFRHILQREFSGLSHLSRKFTEWCYGPVRVSLYDLASVDSCEENSVLEIIAFHCKSPHRHRMVVLEPLNKLLQAKWDLLIPKFFLNFLCNLIYMFIFTAVAYHQPTLKKARAAPHLKAEVGNSMLLTGHILILLGGIYLLVGQLWYFWRRHVFIWISFIDSYFEILFLFQALLTVVSQVLCFLAIEWYLPLLVSALVLGWLNLLYYTRGFQHTGIYSVMIQKVILRDLLRFLLIYLVFLFGFAVALVSLSQEAWRPEAPTGPNATESVQPMEGQEDEGNGAQYRGILEASLELFKFTIGMGELAFQEQLHFRGMVLLLLLAYVLLTYILLLNMLIALMSETVNSVATDSWSIWKLQKAISVLEMENGYWWCRKKQRAGVMLTVGTKPDGSPDERWCFRVEEVNWASWEQTLPTLCEDPSGAGVPRTLENPVLASPPKEDEDGASEENYVPVQLLQSS"},{"id":"mous2","name":"Mouse","sci":"Mus musculus","grp":"Rodents & rabbits","acc":"NP_001369419.1","seq":"MTSASNPPAFRLETSDGDEEGSAEVNKGKNEPPPMESPFQGEDRNFSPQIKVNLNYRKGLGPSQQDPNRFDRDRLFSVVSRGVPEELTGLLEYLRRTSKYLTDSAYTEGSTGKTCLMKAVLNLQDGVNACILPLLQIDRDSGNPQPLVNAQCTDEFYRGHSALHIAIEKRSLWCVKLLVENGANVHIRACGRFFQKHQGTCFYFGELPLSLAACTKQWDVVTYLLENPHQPASLEATDSLGNTVLHALVMIADNSPENSALVIHMYDSLLQMGARLCPTVQLEDICNHQGLTPLKLAAKEGKIEIFRHILQREFSGLYQPLSRKFTEWCYGPVRVSLYDLSSVDSWEKNSVLEIIAFHCKSPHRHRMVVLEPLNKLLQEKWDRLIPRFFFNFACYLVYMIIFTIVAYHQPSLEQPAIPSSKATFGDSMLLLGHILILLGGIYLLLGQLWYFWRRRLFIWISFMDSYFEILFLVQALLTVLSQVLRFVETEWYLPLLVSSLVLGWLNLLYYTRGFQHTGIYSVMIQKVILRDLLRFLLVYLVFLFGFAVALVSLSREARSPKAPEDSNTTVTEKPTLGQEEEPVPYGGILDASLELFKFTIGMGELAFQEQLRFRGVVLLLLLAYVLLTYVLLLNMLIALMSETVNSVATDSWSIWKLQKAISVLEMENGYWWCRRKRHRAGRLLKVGTKGDGIPDERWCFRVEEVNWAAWEKTLPTLSEDPSGAGITGYKKNPTSKPGKNSASEEDHLPLQVLQSH"},{"id":"rat3","name":"Rat","sci":"Rattus norvegicus","grp":"Rodents & rabbits","acc":"NP_001257726.1","seq":"MTSASSPPAFRLETSDGDEEGNAEVNKGKQEPPPMESPFQREDRNSSPQIKVNLNFIKRPPKNTSAPSQQEPDRFDRDRLFSVVSRGVPEELTGLLEYLRWNSKYLTDSAYTEGSTGKTCLMKAVLNLQDGVNACIMPLLQIDKDSGNPKPLVNAQCIDEFYQGHSALHIAIEKRSLQCVKLLVENGADVHLRACGRFFQKHQGTCFYFGELPLSLAACTKQWDVVTYLLENPHQPASLEATDSLGNTVLHALVMIADNSPENSALVIHMYDGLLQMGARLCPTVQLEEISNHQGLTPLKLAAKEGKIEIFRHILQREFSGPYQPLSRKFTEWCYGPVRVSLYDLSSVDSWEKNSVLEIIAFHCKSPNRHRMVVLEPLNKLLQEKWDRLVSRFFFNFACYLVYMFIFTVVAYHQPSLDQPAIPSSKATFGESMLLLGHILILLGGIYLLLGQLWYFWRRRLFIWISFMDSYFEILFLLQALLTVLSQVLRFMETEWYLPLLVLSLVLGWLNLLYYTRGFQHTGIYSVMIQKVILRDLLRFLLVYLVFLFGFAVALVSLSREARSPKAPEDNNSTVTEQPTVGQEEEPAPYRSILDASLELFKFTIGMGELAFQEQLRFRGVVLLLLLAYVLLTYVLLLNMLIALMSETVNHVADNSWSIWKLQKAISVLEMENGYWWCRRKKHREGRLLKVGTRGDGTPDERWCFRVEEVNWVAWEKTLPTLSEDPSGPGITGNKKNPTSKPGKNSASEEDHLPLQVLQSP"},{"id":"rabb4","name":"Rabbit","sci":"Oryctolagus cuniculus","grp":"Rodents & rabbits","acc":"XP_017204533.3","seq":"MTSPSSPPAFRLETSDGGQDGAEVDKAQLGYGAGPPPMESRFQDEDRNFPPQIKVNLNYRKGAGASQPDLNRFDRDRLFNVVARGNPEDLAGLLEYLRRTSKYLTDSEYTEGSTGKTCLMKAVLNLQDGVNACIQPLLEIDRDSGNPQPLVNAQCTDEYYRGHSALHIAIEKRSLQCVKLLVENGANVHAKACGHFFQKNQDTCFYFGELPLSLAACTKQWDVVNYLLENPHQPASLQAQDSLGNTVLHALVMIADDSAENSALVVRMYDGLLQAGARLCPNVQLEGIPNLEGLTPLKLAAKEGKIEIFKHILQREFSAPCQSLSRKFTEWCYGPVRVSLYDLASVDSWEENSVLEIIAFHSRSPHRHRMVVLEPLNKLLQAKWDRLIPRFCFNFLCYLVYMLIFTAVAYHQPALEKQGFPPLKATAGNSMLLLGHILILLGGVYLLLGQLWYFWRRRLFIWISFMDSYFEILFLLQALLTVLSQVLCFLAIEWYLPLLVSSLVLGWLNLLYYTRGFQHTGIYSVMIQKVILRDLLRFLLVYLVFLFGFAVALVSLSREAQNSRTPAGPNATEVGQPGAGQEDEAPPYRSILDASLELFKFTIGMGELAFQEQLRFRGVVLLLLLAYVLLTYVLLLNMLIALMSETVNSVATDSWSIWKLQKAISVLEMENGYWWCRRKKQRAGVMLTVGTRPDGSPDERWCFRVGEMNWATWEQTLPRTLCEEPSGAAAPGVMKNPTPASQRGEDSASEEDHLPLQLLQSR"},{"id":"cow5","name":"Cow","sci":"Bos taurus","grp":"Hoofed & carnivores","acc":"NP_001019664.1","seq":"MTTPSSSPAFRLETSDGGDEDGAQGDTGNGGRSSEPPPMESRFQSEDRNSSPQIRVNLNFRRAAGASQPDPNRFGRDRLFSAVARGAPEDLAGLPEYLRRTSKYLTDSEYREGSTGKTCLMKALLNLRDGANACIEPLLQIDRDSGNPHPLVNAQCMDEYYRGHSALHIAIEKRSLVCVKLLVENGADVHARACGQFFQKRREETCFYFGELPLSLAACTQQWDVVTYLLKNTHQPASLQATDSLGNTVLHALVMIADNSPENSMLVTHMYDRLLQVGGLQLEDMTNLQGLTPLKLAAKEGKIEIFRHILQRELPEPYQSLSRKFTEWSYGPVRVSLYDLASVDSWEENSVLEIIAFHSRSPLRHRMVVLEPLNKLLKAKSNLLIPRFLFNFLCYLTYMLIFTAVTYYQPALEKDFLPLEVTAGNTMLLLGHVLLLLGGVNLLMGQLWYFWRRRLFIWISFMDSYFEILFLVQALLTVLSQVLRFLAVKGYLPLLVCSLVLGWLNLLYYMRGFQYTGIYSVMIQKVILRDLLRFLGVYLVFLFGFAVALVSLSREPQDTGAPAGSNTTEVAGKEDKEAPYRGILDTSLELFKFTIGMGELAFQDQLHFRGVVLLLLLAYVLLTYVLLLNMLIALMSETVNSVATDSWSIWKLQKAISVLEMEKGYWWCRRKQQRAGVKLTVGSRPDGSPDERWCFRVEEVNWAAWEQTLPTVFEEPSGRGGPGAITSPALASQSSQDSAVEEDHVPLQPLESH"},{"id":"pig6","name":"Pig","sci":"Sus scrofa","grp":"Hoofed & carnivores","acc":"XP_013835803.1","seq":"MASPSSPPAFRLETSDRSREDGAERDRGQPGGGARPPPMESAFQPEDRMFPPQITVDLHYRKRAGASQPDPNRFDRDRLFRVVARGVPEDLAGLPEYLRRTSKYLTDTEYREGSTGKTCLMKAVLNLRDGANACIQPLLQIDRDSGNPQPLVNAQCTDAYYRGHSALHIAIEKRSLPCVKLLVENGADVHARACGQFFQKKSQDPCFYFGELPLSLAVCTKQWDVVTYLLENPHQSASPQAADSLGNTALHALVAIADNSVKNTELVTLMYDKLLQAVARLYPTVRLEDIPNLQGLTPLQLAAKEGKIEIFRHILQREFPGPCQSLSRKFTEWSYGPVRVSLYDLASVDSWEENSVLEIIAFHCRSSDRHRMVVLEPLNKLLQEKWNLLTPRFLINFLCYLIYVSVLTAVTYHQPALEKDLLTLGNSTLLLGHILILLTGAYLLMGQLWYFWRRRLFIWTSFVDSYFEILFLVQALLAVLSQVLCFLAVKWYLPLLVSSLVLGWLNLLYYTRGLQHTGIYSVMIQKVILRDLLRFLLVYLVFLFGFAVALVSLSREAQALGAPLGSNATEAAGEGDKEGSEALYKGILDASLELFKFTIGMGELAFQEQLRFRGVVLVLLLAYVLLTYVLLLNMLIALMSETVNSVAHDSWSIWKLQKAICVLEMEKGYWWCRRKKQRAGVKLTVGTRPDGSPDERWCFRVEEVNWAAWEQTLPTVCEEPSGPPGSSGDTNEPLASQPSQDSVTEEDNVPLQPLESR"},{"id":"hors7","name":"Horse","sci":"Equus caballus","grp":"Hoofed & carnivores","acc":"XP_070084360.1","seq":"MTSPPSPLDFRLETSDEVQEEDAKVDKGKLGHGDGPPPMESPFQGEDRNFSPQIKVNLKYRKGAGASQPDPNRFDRDRLFSVVSRGVPEDLAGLPEYLRRTSKYLTDSEYTEGSTGKTCLMKAVLNLRDGANACILPLLQIDKDSGNPRPLVNAQCSDEYYRGHSALHIAIEKRSLQCVKLLVENGADVHARACGHFFQKKSQGTCFYFGELPLSLAACTKQWDVVTYLLENPHQPANLQAADSLGNTALHALVMIADNSEENSALVIRMYDGLLRAGARLCPAVQLEDIPNLQGLTPLKLAAKEGKIEIFRHILQREFSGPCQPLSRKFTEWCYGPVRVSLYDLASVDSWEENSVLEIIAFHCRSPHRHRMVVLEPLNKLLQAKWDLLIPRFFFNFVCYLIYMFIFTAVAYHQPALEKQAFSPMKVTAGNSMLLLGHILILLGGVYLLVGQLWYFWRRRLFIWISFMDSYFEILFLVQALLTVLSQVLCFLAVEWYLPLLVSSLVLGWLNLLYYTRGLQHTGIYSVMIQKVILRDLLRFLLVYLVFLFGFAVALVSLSREAWVPQVPTGPNVTEAVQSGAGQHDEEGSTAPYRGILDASLELFKFTIGMGELAFQDQLRFRGVVLLLLLAYVLLTYILLLNMLIALMSETVNSVATDSWSIWKLQKAISVLEMEKGYWWCRRKKQRAGVLLTVGTRPDGSPDERWCFRVEEVNWAAWEQTLPTVCEEPSGSSGAGTMKNPALTSQPGEESASEGDQLPLQLLESH"},{"id":"dog8","name":"Dog","sci":"Canis lupus familiaris","grp":"Hoofed & carnivores","acc":"XP_038521634.1","seq":"MASPSSSPTFRLETSDGGQEDGSEVDKRKAGPGAGPPPMESPFQGEDRKCSPQIKVNLNFRKGAGVSQPDPNRFDRDRLFSVVARGVPEDLAGLPEYLSRTSKYLTDSEYTEGSTGKTCLMKAVLNLRDGANACILPLLQIDRNSGNPQPLVNAQCTDEYYRGHSALHIAIEKRSLQCVKLLVENGANVHAQACGQFFQKKSQGTCFYFGELPLSLAACTKQWDVVTYLLENPHQPASLQAADSLGNTALHALVMIADNSAENSALVIRMYDALLRAGARLCPKVQLEDIPNLQGLTPLKLAAKEGKIEIFRHILQREFSGPCQSLSRKFTEWCYGPVRVSLYDLASVDSWEENSVLEIIAFHCRSPHRHRMVVLEPLNKLLQAKWDLLIPRFFFNFLCYLTYMFIFTAVAYHQPALGKAFLPPTVTAGDSMLLLGHILILLGGVYLLVGQLWYFWRRRLFIWISFVDSYFELLFLVQALLTVLSQGLCFLAVEWYLPLLVSSLVLGWLNLLYYTRGLQHTGIYSVMIQKVILRDLLRFLLVYLVFLFGFAVALVSLSREARDSGVPTGPNVTEAAQSGAGQGDEEGSSSPYGGILDASLELFKFTIGMGELAFQDQLRFRGVVLLLLLAYVLLTYILLLNMLIALMSETVNSVATDSWSIWKLQKAISVLEMENGYWWCRRKKQRAGVKLTVGTRPDGSSDERWCFRVEEVNWAAWEQTLPTVCEEPSGPAVPGSIRNPVLASQPEEDTASEEDQLPLQLLKSH"},{"id":"tenr9","name":"Tenrec","sci":"Echinops telfairi","grp":"Afrotheria","acc":"XP_045149347.1","seq":"MTAPARGPAFRLETSDGGQEDGTEGDKGNLGHGDGPPPMESPFQGEDRNFSPQIKVNLNYRKGQSASSKPDPERFDRDRLFSVVSRGVPEGLAGLAEYLRKTSKYLTDSEYTEGSTGKTCLMKALLNLQDGTNACILPLLRIDKDSGNPWPLVNAQCTDDYYRGHSALHIAIEKRSLPCVKLLVENGADVHARACGHFFQKKSQGACFYFGELPLSLAACIKQWDVVTYLLENPHQPASLQATDSLGNTVLHALVMIADNSAENSALVIRMYDALLRTSTRLCPTVRLEDIPNRQGLTPLKLAAKEGKIEIFRHILQREFSGQYQPLSRKFTEWCYGPVRVSLYDLASVDSWEENSVLEIIAFHCRSPHRHRMVVLEPLNKLLQAKWELLTPKFYINLLSYLVYMIIFTAVAYHQPALEKQGWHPLKPTAGNSMLLLGHILILLGGLYLLFGQLWYFWRRRLFIWISFMDSYFEVLFLLQALLTVLSQVLCLLAIEWYLPLLVSSLVLGWLNLLYYTRGFQHTGIYSIMIQKVILRDLLRFLLVYFVFLFGFAVALVSLSRETQAPKAPSDLNATDGEPHKEGGADEEGHAVPYGGILDASLELFKFTIGMGELAFQEQLRFRGVVLLLLLAYVLLTYVLLLNMLIALMSETVNSVATDSWSIWKLQKAISVLEMENGYWWYRQKKQRAGVMLKVGTQLDGSPDERWCFRVEEVNWDSWEKTLPTVCEEPAGAQVLGTTKNPTRSSQHEEDHASEEDHLPLQQLQ"},{"id":"aard10","name":"Aardvark","sci":"Orycteropus afer afer","grp":"Afrotheria","acc":"XP_042637554.1","seq":"MTSPSSPSAFRLETSDGGQEDGTKEDKGNLGHGDGPPPMESPFQGEDRNFSPQIKVNLNFRKGIGASQPDPDRFDRDRLFSVVSRGVPEELTGLPEYLRRTSKYLTDSEYTEGSTGKTCLMKAVLNLREGTNTCILPLLQIDRDSGNPWPLVNAQCTDEYYRGHSALHIAIEKRSLLCVKLLVENGADVHARACGHFFQKRSQGACFYFGELPLSLAACTKQWDVVTYLLENPHQPASLQAADSLGNTVLHALVMIADNSDENSALVIRMYDALLQAGARLCPSVQLEDITNLQGLTPLKLAAKEGKIEIFRHILQREFSGQCQPLSRKFTEWCYGPVRVSLYDLASVDSWEENSVLEIIAFHCRSPHRHRMVVLEPLNKLLQAKWELLTFKFYFNFLCYLVYMIIFTAVAYHQPTLEKQAFLPLKATGGNSMLLLGHILILLGGLYLLLGQLWYFWRRRLFIWISFMDSYFEILFLLQALLTVLSQVLCLLAIEWYLPLLVSSLVLGWLDLLYYTRGFQHTGIYSVMIQKVILRDLLRFLLVYFVFLFGFAVALVSLSRETQGSEAPTGLNATDAVHHKVGQDTEDNVTPYRGILDASLELFKFTIGMGELSFQEQLRFRGVVLLLLLAYVLLTYVLLLNMLIALMSETVNSVATDSWSIWKLQKAISVLEMENGYWWCRQKKKRAGVMLTVGTKPDGSPDERWCFRVEEVNWAAWEQMLPTLYEEPAGAQVPGTTKNPTVAPPSDEDCASEEDHLPLQQLGPH"},{"id":"mana11","name":"Manatee","sci":"Trichechus manatus latirostris","grp":"Afrotheria","acc":"XP_023586830.1","seq":"MTSPSSSPAFRLETSDGSQEDGTKGDKGNLGHGDGPAPMESPFQGEDRDFSPQIKVNLKYRKGSGACQPDLDRFDRDRLFSVVSRGALEELAGLPEYLRRTSKYLTDSEYTEGSTGKTCLMKAMLNLREGTNACILPLLQIDRDSGNPQPLVNAQCTDEYYRGHSALHIAIEKRSLPCVKLLVENGADVHARACGHFFQKRSQEACFYFGELPLSLATCTKQWDVVTYLLENPHRPASLQATDSLGNTVLHALVMIADNSAENSALVTGMYDALLQAGARLCPSVQLEDIPNLQGLTPLKLAAKEGKIEIFRHILQREFSGQWQPLSRKFTEWCYGPVRVSLYDLASVDSWEENSVLEIIAFHCRSPHRHQMIVLEPLNKLLQRKWELLTPKFCFNFLCYLLYVIIFTTVAYHQPALEKQAFPPLKATAGNSMLLLGHILLLLGGLYLLLGQLWYFWRRRLFIWISFLDSYFEILFLLQALLTVLSQVLCLLAIEWYLPLLVSSLVLGWLNLLYYTRGFQHTGIYSIMIQKVILRDLLRFLLVYFVFLLGFAVALVSLSRETQGPKAPTGLNATEAAHRGVGQDSKGSVAPYGGILGASLELFKFTIGMGELDFQEQLRFRGVVVLLLLAYVLLTYILLLNMLIALMSETVNSIATDSWSIWKLQKAISVLEMESGYWWCRRKKQRAGVMLTVGTRPDGSPDERWCFRVEEVNWATWEQTLPTVCEEPAGARVPGTTRNPTLASQCGEDDASEEGHVPLQQLGLH"},{"id":"afri12","name":"African elephant","sci":"Loxodonta africana","grp":"Afrotheria","acc":"XP_064127899.1","seq":"MTSPSSPPVFRLETSDGGQEDGTEGDRRNLGHGDGPPPMESAFQGEDRNFAPQIKVNLIYRKGSGACSQPDRDRFDRDRLFNVVSRGAMEELAGLPEYLSWTSKYLTDSEYTEGSTGKTCLMKAMLNLQEGTNACILPLLQIDRDSGNPRPLVNAQCTDEYYRGHSALHIAIEKRSLPCVKLLVENGADVHARACGHFFQKQSQGACFYFGELPLSLAACTKQWDVVTYLLENPHQPASLQAADSLGNTVLHALVMIADNSAENSALVIRMYDALLRAGARLCPSVNLEDIPNLQGLTPLKLAAKEGKIEIFRHILQREFEGQCQPLSRKFTEWSYGPVRVSLYDLASVDSWEENSVLEIIAFHCRSPHRHRMVVLEPLNKLLQRKWELLAPKFYFNFLCYLVYMIIFTTVAYHQPALEKQAFPPLKATAGNSVLLLGHVLILLGGLYLLLGQLWYFWRRRLFIWLSFMDSYFEILYLFQALLTVLSQVLCLLAIEWYLPLLVSSLVLGWLNLLYYTRGFQHTGMYSVMIQKVILRDLLRFLLVYFVFLFGFAVALVSLSRETQGPKAHTGLNATEAAHDGAAPYGGILDASLELFKFTIGMGELAFQEQLRFRGVVLLLLLAYVLLTYILLLNMLIALMSETVNSVATDSWSIWKLQKAISVLEMEGGYWWCRPKKQRVGVMLTVGTRPDGSPDERWCFRVEEVNWATWEQTLPTVLEEPAGAPVPGTTKTPTLASQHEEGRASEEDHLLLQPLGPH"},{"id":"asia13","name":"Asian elephant","sci":"Elephas maximus indicus","grp":"Afrotheria","acc":"XP_049716409.1","seq":"MTSPSSPPVFRLETSDGGQEDGTEGDRRNLGHGDGPPPMESEFQREDCDSPCQIKVNLMYRKGSGARSQPDRDRFDRDRLFNVVSRGAVEELAGLPEYLSWTSKYLTDSEYTEGSTGKTCLMKAMLNLQEGTNACILPLLQIDRNSGNPRPLVNAQCTDEYYRGHSALHIAIEKRSLPCVKLLVENGADVHARACGHFFQKRSQGACFYFGELPLSLAACTKQWDVVTYLLENQHQPASLQAADSLGNTVLHALVMIADNSAENSALVIRMYDALLWAGARLCPSVNLEDIPNLQGLTPLKLAAKEGKTEIFRHILQREFEGQCRPLSRKFTEWSYGPVRVSLYDLASVDSWEENSVLEIIAFHCRSPHRHRMVVLEPLNKLLQRKWELLAPKFYFNFLCYLVYMIIFTTVAYHQPALEKQAFPPLKATAGNSVLLLGHVLILLGGLYLLLGQLWYFWRRRLFIWLSFMDSYFEILYLFQALLTVLSQVLCLLAIEWYLPLLVSSLVLGWLNLLYYTRGFQHTGMYSVMIQKVILRDLLRFLLVYFVFLFGFAVALVSLSRETQGPKAHTGLNATEAAHDGAAPYGGILDASLELFKFTIGMGELAFQEQLRFRGVVLLLLLAYVLLTYILLLNMLIALMSETVNSVATDSWSIWKLQKAISVLEMEGGYWWCRPKKQRVGVMLTVGTRPDGSPDERWCFRVEEVNWAAWEQTLPTVLEEPAGAPVPGTTKTPTLASQHEEGRASEEDHLLLQPLGPH"},{"id":"plat14","name":"Platypus","sci":"Ornithorhynchus anatinus","grp":"Outgroups","acc":"XP_039770436.1","seq":"MPEPARPTVFMLETTDSSPEERANASARPEGKGRKNELPPMESAFQKENSDFTPSIRVNVNYHPSNQQDPNRFDRDRLFGAVARGDPEELEGLKEYLQRTGKFLTNSEYKEANTGKTCLMKALLNLKAGENATILPLLQIDRELGNPLPLVNATCYDENYRGHSALHIAIEKRSLTWVKVLVENGANVHAKADGQFFQKSKGICFYFGELPLSLAACTKQWDVVEFLLENPHQPARLEEGDSQGNTVLHALVMIADNSKENTSLVSAMYDDILRAGARICPSMKLEDIPNNQGLTPLKLAAKEGKIEIFKHILQREMSGEYQHLSRRFTEWSYGPVQAALYDLSSVDSSEDNSVLDIIVFGCRAPNRHKMVVLEPLNKLLQEKWESLAIRFYFNFACYVIYMMIFTAVAYHQPVLGKTFLPLKATAGNSMLLMGHILILFGGFYLFFGQLRYFWKRHRFLWITFVDSYFEILILVQSLTTVVAQVLCFMELEWYLPVLVFSLVVGWVNTLYYTRGFEPTGIYSVMIQKVILRDLLRFLLIYFVFLFGFAVALVSLTREALPLPPLNTSLTHPEVGGGNDDDGKTSYSSMFAASLELFKFTIGMGELEFQEHLRFKGFVMFLLLVYVLLTYILLLNMLIALMSETVNSVSTDSKSIWKLQRAIAVLEMEMGYWWCRRKKKRSGTFLTVGVTPDQKTDERWCFRVEEVNWAMWERELQALKEDPGDCRDLVKNPTGKAWKRLLSTQRPEDSTPEEDQPLRP"},{"id":"chic15","name":"Chicken","sci":"Gallus gallus","grp":"Outgroups","acc":"XP_040543296.1","seq":"MDNFTNDQSGPCQRNRLVGLLETDDSIQEDKPTSSTKEERSGQYGKKGEPRPLESPYQKESSDYSPKVMINLNYRPGFVSNQKDPNRFDRDRLFSAVSRGSPEALDGLLEYLRRTSKFLTNSEYTDAKTGKTCLMKALLNLKNGRNDTIPVLLEIDQKTQNPRPLVNVACSDCYYRGQTALHIAIEKRSLDLVKVLVEHGADVHARAHGEFFRKKKEGVCFYFGELPLSLAACTNQFEVVEYLLNNPHQKARLQEQDTQGNTVLHALVMIADDTEENTKFVSTVYVEILKAGVKTDPTVKLEEIVNYDGLNPLQLAAKTGKVEIFRHIIQREIKDPVYRHLSRKFTEWTYGPIHVSLYDLSSLDSFEENSVLEILAYSSDTPNRYKMVVLEPLNKLLQQKWETFASKRFYFSFISYLSFMIIFTAIAYYQPLRVKPSFPVEFTAGGFLWVSGLIIILLGGVYLIFAQSLYLRRRRQSLKTMCSDSCVEILIFIQAFSLLLSAVLYGASSENYVAVMVFSLLLGWVNMLYYTRGFQRIGIYSVMIQKTILRDLLRFLLVYIIFLFGFAAALVTLMGDAPSLSQNKSVAQMENAGSHAMYGGLLSVCLELFKITIGMGDLDFHEHARFRYFVMLLLLLFVILTYILLLNMLIALMSETVTDISGYSKSVWKLQRAIAILEIEKAWLWRQGGKRRSGCLMSVGLNKKDERWCFRVEEIKWTSWAKEVGVLKEEPGNTNDLEINPEEMRSRKQVPQKQLRSAVSEEQSLLQPELSATEMMPLKGQTRNL"}];
+{
+const AA="ARNDCQEGHILKMFPSTWYV",AI={};[...AA].forEach((a,i)=>AI[a]=i);
+const B62=[[4,-1,-2,-2,0,-1,-1,0,-2,-1,-1,-1,-1,-2,-1,1,0,-3,-2,0],[-1,5,0,-2,-3,1,0,-2,0,-3,-2,2,-1,-3,-2,-1,-1,-3,-2,-3],[-2,0,6,1,-3,0,0,0,1,-3,-3,0,-2,-3,-2,1,0,-4,-2,-3],[-2,-2,1,6,-3,0,2,-1,-1,-3,-4,-1,-3,-3,-1,0,-1,-4,-3,-3],[0,-3,-3,-3,9,-3,-4,-3,-3,-1,-1,-3,-1,-2,-3,-1,-1,-2,-2,-1],[-1,1,0,0,-3,5,2,-2,0,-3,-2,1,0,-3,-1,0,-1,-2,-1,-2],[-1,0,0,2,-4,2,5,-2,0,-3,-3,1,-2,-3,-1,0,-1,-3,-2,-2],[0,-2,0,-1,-3,-2,-2,6,-2,-4,-4,-2,-3,-3,-2,0,-2,-2,-3,-3],[-2,0,1,-1,-3,0,0,-2,8,-3,-3,-1,-2,-1,-2,-1,-2,-2,2,-3],[-1,-3,-3,-3,-1,-3,-3,-4,-3,4,2,-3,1,0,-3,-2,-1,-3,-1,3],[-1,-2,-3,-4,-1,-2,-3,-4,-3,2,4,-2,2,0,-3,-2,-1,-2,-1,1],[-1,2,0,-1,-3,1,1,-2,-1,-3,-2,5,-1,-3,-1,0,-1,-3,-2,-2],[-1,-1,-2,-3,-1,0,-2,-3,-2,1,2,-1,5,0,-2,-1,-1,-1,-1,1],[-2,-3,-3,-3,-2,-3,-3,-3,-1,0,0,-3,0,6,-4,-2,-2,1,3,-1],[-1,-2,-2,-1,-3,-1,-1,-2,-2,-3,-3,-1,-2,-4,7,-1,-1,-4,-3,-2],[1,-1,1,0,-1,0,0,0,-1,-2,-2,0,-1,-2,-1,4,1,-3,-2,-2],[0,-1,0,-1,-1,-1,-1,-2,-2,-1,-1,-1,-1,-2,-1,1,5,-2,-2,0],[-3,-3,-4,-4,-2,-2,-3,-2,-2,-3,-2,-3,-1,1,-4,-3,-2,11,2,-3],[-2,-2,-2,-3,-2,-1,-2,-3,2,-1,-1,-2,-1,3,-3,-2,-2,2,7,-1],[0,-3,-3,-3,-1,-2,-2,-3,-3,3,1,-2,1,-1,-2,-2,0,-3,-1,4]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("trpv2:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("trpv2:"+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- progressive aligner ---------- */
+function prof(rows){const L=rows[0].length,n=rows.length,f=[];for(let c=0;c<L;c++){const v=new Float32Array(20);for(const r of rows){const i=AI[r[c]];if(i!==undefined)v[i]+=1/n}f.push(v)}return f}
+function alignProfiles(A,B){
+ const pa=prof(A),pb=prof(B),n=pa.length,m=pb.length,GO=11,GE=1,W=m+1,NEG=-1e9;
+ const fb=pb.map(v=>{const w=new Float32Array(20);for(let a=0;a<20;a++){if(!v[a])continue;const r=B62[a];for(let b=0;b<20;b++)w[b]+=v[a]*r[b]}return w});
+ const nz=pa.map(v=>{const o=[];for(let a=0;a<20;a++)if(v[a])o.push(a,v[a]);return o});
+ const tb=new Uint8Array((n+1)*W);
+ let M0=new Float64Array(W).fill(NEG),X0=new Float64Array(W).fill(NEG),Y0=new Float64Array(W).fill(NEG);
+ M0[0]=0;for(let j=1;j<=m;j++){Y0[j]=-GE*j;tb[j]=(j==1?0:2)<<4}
+ for(let i=1;i<=n;i++){
+  const M1=new Float64Array(W),X1=new Float64Array(W),Y1=new Float64Array(W),z=nz[i-1],eX=(i==n);
+  M1[0]=NEG;Y1[0]=NEG;X1[0]=-GE*i;tb[i*W]=(i==1?0:1)<<2;
+  for(let j=1;j<=m;j++){
+   let s=0;const f=fb[j-1];for(let k=0;k<z.length;k+=2)s+=z[k+1]*f[z[k]];
+   let a=M0[j-1],p=0;if(X0[j-1]>a){a=X0[j-1];p=1}if(Y0[j-1]>a){a=Y0[j-1];p=2}M1[j]=a+s;
+   const oX=j==m?GE:GO;let x=M0[j]-oX,q=0;if(X0[j]-GE>x){x=X0[j]-GE;q=1}if(Y0[j]-oX>x){x=Y0[j]-oX;q=2}X1[j]=x;
+   const oY=eX?GE:GO;let y=M1[j-1]-oY,r=0;if(Y1[j-1]-GE>y){y=Y1[j-1]-GE;r=2}if(X1[j-1]-oY>y){y=X1[j-1]-oY;r=1}Y1[j]=y;
+   tb[i*W+j]=p|(q<<2)|(r<<4);
+  }
+  M0=M1;X0=X1;Y0=Y1;
+ }
+ let st=0,b=M0[m];if(X0[m]>b){b=X0[m];st=1}if(Y0[m]>b)st=2;
+ const ops=[];let i=n,j=m;
+ while(i>0||j>0){const t=tb[i*W+j];if(st==0){ops.push(3);st=t&3;i--;j--}else if(st==1){ops.push(1);st=(t>>2)&3;i--}else{ops.push(2);st=(t>>4)&3;j--}}
+ ops.reverse();
+ const out=A.map(()=>[]).concat(B.map(()=>[]));let ia=0,ib=0;
+ for(const o of ops){for(let k=0;k<A.length;k++)out[k].push(o&1?A[k][ia]:"-");for(let k=0;k<B.length;k++)out[A.length+k].push(o&2?B[k][ib]:"-");if(o&1)ia++;if(o&2)ib++}
+ return out.map(r=>r.join(""));
+}
+function kmers(s){const c=new Uint16Array(8000);let t=0;for(let i=0;i+2<s.length;i++){const a=AI[s[i]],b=AI[s[i+1]],d=AI[s[i+2]];if(a==null||b==null||d==null)continue;c[a*400+b*20+d]++;t++}return{c,t}}
+function msa(seqs){
+ const K=seqs.map(kmers),N=seqs.length,D=[];
+ for(let i=0;i<N;i++){D.push([]);for(let j=0;j<N;j++){if(j<i){D[i][j]=D[j][i];continue}let sh=0;const a=K[i].c,b=K[j].c;for(let k=0;k<8000;k++)if(a[k]&&b[k])sh+=Math.min(a[k],b[k]);D[i][j]=1-sh/Math.max(1,Math.min(K[i].t,K[j].t))}}
+ let cl=seqs.map((s,i)=>({idx:[i],rows:[s]}));
+ while(cl.length>1){let bi=0,bj=1,bd=1e9;
+  for(let i=0;i<cl.length;i++)for(let j=i+1;j<cl.length;j++){let s=0;for(const a of cl[i].idx)for(const b of cl[j].idx)s+=D[a][b];s/=cl[i].idx.length*cl[j].idx.length;if(s<bd){bd=s;bi=i;bj=j}}
+  const r=alignProfiles(cl[bi].rows,cl[bj].rows),nc={idx:cl[bi].idx.concat(cl[bj].idx),rows:r};
+  cl=cl.filter((_,k)=>k!=bi&&k!=bj);cl.push(nc)}
+ const out=[];cl[0].idx.forEach((ix,k)=>out[ix]=cl[0].rows[k]);return out;
+}
+
+/* ---------- state ---------- */
+const CW=12,RH=18,TOP=RH*2,CONS=26;document.documentElement.style.setProperty("--rh",RH+"px");
+let custom=store.get("custom",[]),hidden=new Set(store.get("hidden",[])),tmpl=store.get("tmpl","Asian elephant"),varTxt=store.get("vars",""),fullMam=store.get("full","");
+let seqs=[],rows=[],L=0,mamSeq="",selCol=-1,motifCols=new Set(),scheme=store.get("scheme","chem"),refName=store.get("ref","Human");
+const MAM="Woolly mammoth";
+function allSeqs(){const out=[];for(const s of SP){out.push({name:s.name,sci:s.sci,grp:s.grp,acc:s.acc,seq:s.seq});if(s.name=="Asian elephant")out.push({name:MAM,sci:"Mammuthus primigenius",grp:"Afrotheria",acc:"",seq:mamSeq,mam:1})}
+ custom.forEach(c=>out.push({name:c.name,sci:"",grp:"Added",acc:"",seq:c.seq,custom:1}));return out}
+function parseVars(t,base){
+ const toks=t.split(/[\s,;]+/).filter(Boolean),warn=[],ops=[];let indel=false;
+ for(const tk of toks){let m;const T=tk.toUpperCase();
+  if(m=T.match(/^([A-Z])(\d+)([A-Z])$/)){const p=+m[2];if(base[p-1]!==m[1])warn.push(`${tk}: template has ${base[p-1]||"nothing"} at ${p}`);else ops.push({p,s:p,e:p,ins:m[3]})}
+  else if(m=T.match(/^([A-Z])?(\d+)(?:_([A-Z])?(\d+))?DEL$/)){const s=+m[2],e=m[4]?+m[4]:s;if(e<s||e>base.length)warn.push(`${tk}: range outside the template`);else{ops.push({p:s,s,e,ins:""});indel=true}}
+  else if(m=T.match(/^([A-Z])?(\d+)_([A-Z])?(\d+)INS([A-Z]+)$/)){const a=+m[2];if(+m[4]!==a+1||a>base.length)warn.push(`${tk}: insertions go between neighbours, e.g. 45_46insAK`);else{ops.push({p:a+.5,s:a+1,e:a,ins:m[5]});indel=true}}
+  else warn.push(`${tk}: not understood`)}
+ ops.sort((a,b)=>b.p-a.p);let s=base;for(const o of ops)s=s.slice(0,o.s-1)+o.ins+s.slice(o.e);
+ return{seq:s,warn,indel,n:ops.length};
+}
+function tmplSeq(){return SP.find(s=>s.name==tmpl).seq}
+function buildMam(){if(fullMam)return{seq:fullMam,warn:[],indel:true,n:0};return parseVars(varTxt,tmplSeq())}
+
+function realign(){
+ $("figs").innerHTML='<div><b>…</b><span>Aligning sequences</span></div>';
+ setTimeout(()=>{seqs=allSeqs();rows=msa(seqs.map(s=>s.seq));L=rows[0].length;afterAlign()},30);
+}
+function patchMam(newSeq){const k=seqs.findIndex(s=>s.mam),r=[...rows[k]];let p=0;for(let c=0;c<r.length;c++)if(r[c]!="-")r[c]=newSeq[p++];rows[k]=r.join("");seqs[k].seq=newSeq;mamSeq=newSeq;afterAlign()}
+function applyMam(){
+ const b=buildMam();$("vwarn").textContent=b.warn.join(" · ");
+ const old=mamSeq;mamSeq=b.seq;
+ if(rows.length&&old.length==b.seq.length&&!b.indel&&!fullMam)patchMam(b.seq);else realign();
+}
+
+/* ---------- derived ---------- */
+let vis=[],cons=[],dom=[],refRow=-1;
+function idOf(n){return seqs.findIndex(s=>s.name==n)}
+function pid(a,b){let s=0,t=0;const A=rows[a],B=rows[b];for(let c=0;c<L;c++){if(A[c]!="-"&&B[c]!="-"){t++;if(A[c]==B[c])s++}}return t?100*s/t:0}
+function posAt(r,c){if(rows[r][c]=="-")return 0;let p=0;for(let k=0;k<=c;k++)if(rows[r][k]!="-")p++;return p}
+function colOfPos(r,p){let q=0;for(let c=0;c<L;c++)if(rows[r][c]!="-"&&++q==p)return c;return -1}
+function afterAlign(){
+ vis=seqs.map((s,i)=>i).filter(i=>!hidden.has(seqs[i].name));
+ if(idOf(refName)<0||hidden.has(refName))refName=seqs[vis[0]].name;refRow=idOf(refName);
+ cons=[];for(let c=0;c<L;c++){const cnt={};let best=0;for(const i of vis){const a=rows[i][c];if(a!="-"){cnt[a]=(cnt[a]||0)+1;if(cnt[a]>best)best=cnt[a]}}cons.push(best/vis.length)}
+ const h=idOf("Human"),D=[["ANK1",72,114,0],["ANK2",115,161,0],["ANK3",162,207,0],["ANK4",208,243,0],["ANK5",244,292,0],["ANK6",293,319,0],["S1",391,409,1],["S2",430,452,1],["S3",469,487,1],["S4",494,514,1],["S5",535,556,1],["Pore region",557,620,2],["S6",621,641,1]];
+ const tp=SP[0].seq.indexOf("IWKLQK");if(tp>=0)D.push(["TRP box",tp+1,tp+6,3]);
+ dom=D.map(([n,a,b,k])=>({n,k,c0:colOfPos(h,a),c1:colOfPos(h,b)}));
+ renderAll();
+}
+
+/* ---------- colours ---------- */
+function dark(){const t=document.documentElement.dataset.theme;return t=="dark"||(t!="light"&&matchMedia("(prefers-color-scheme: dark)").matches)}
+const CH={AILMFWV:["#3b6fd4","#7aa5ff"],KR:["#d23f3f","#ff7b7b"],DE:["#b0399e","#e889d8"],NQST:["#2f9447","#6fd18a"],C:["#d96a8a","#f3a0b8"],G:["#d9822b","#f2ad62"],P:["#b59a12","#e6cf52"],HY:["#178f95","#59cfd5"]};
+const RC={};for(const k in CH)for(const a of k)RC[a]=CH[k];
+function pal(){const d=dark();return{d,bg:d?"#172028":"#ffffff",ink:d?"#e3e9ed":"#122029",mute:d?"#6d7d88":"#9aa7af",line:d?"#2a3742":"#e3e8eb",acc:d?"#e3a462":"#9b5a1c",accbg:d?"#33261a":"#f6ebdf",dom:[d?"#3d5a6b":"#c9dbe5",d?"#7cc1de":"#1f5f7a",d?"#5d4a7a":"#d9cfe8",d?"#e3a462":"#9b5a1c"]}}
+
+/* ---------- alignment canvas ---------- */
+const sc=$("sc"),cv=$("cv"),ov=$("ov");
+function hgt(){return TOP+vis.length*RH+CONS}
+function draw(){
+ if(!L)return;const P=pal(),W=sc.clientWidth,H=hgt(),dpr=devicePixelRatio||1;
+ $("inner").style.width=L*CW+"px";$("inner").style.height=H+"px";
+ cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";
+ const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=P.bg;g.fillRect(0,0,W,H);
+ const x0=sc.scrollLeft,c0=Math.max(0,Math.floor(x0/CW)),c1=Math.min(L,Math.ceil((x0+W)/CW)+1),X=c=>c*CW-x0;
+ const ref=rows[refRow];
+ g.textBaseline="middle";g.font="11px 'IBM Plex Mono',monospace";g.fillStyle=P.mute;g.textAlign="center";
+ for(let c=c0;c<c1;c++){if(ref[c]=="-")continue;const p=posAt(refRow,c);if(p%10==0){g.fillText(p,X(c)+CW/2,RH/2);g.fillRect(X(c)+CW/2,RH-4,1,4)}}
+ for(const d of dom){if(d.c0<0||d.c1<c0||d.c0>c1)continue;const a=X(d.c0),w=(d.c1-d.c0+1)*CW;g.fillStyle=P.dom[d.k];g.fillRect(a,RH+3,w,RH-6);
+  g.fillStyle=d.k==1||d.k==3?P.bg:P.ink;g.font="600 11px 'IBM Plex Sans',sans-serif";const tw=g.measureText(d.n).width;if(tw<w-6){const cx=Math.min(Math.max(a+w/2,tw/2+4),W-tw/2-4);if(cx>a+tw/2&&cx<a+w-tw/2)g.fillText(d.n,cx,RH*1.5)}}
+ g.font="600 12px 'IBM Plex Mono',monospace";
+ for(const c of motifCols){if(c>=c0&&c<c1){g.fillStyle=P.d?"rgba(124,193,222,.22)":"rgba(31,95,122,.13)";g.fillRect(X(c),TOP,CW,vis.length*RH)}}
+ vis.forEach((r,k)=>{const y=TOP+k*RH,row=rows[r];if(seqs[r].mam){g.fillStyle=P.accbg;g.fillRect(0,y,W,RH)}
+  for(let c=c0;c<c1;c++){const a=row[c],x=X(c);
+   if(a=="-"){g.fillStyle=P.line;g.fillRect(x+2,y+RH/2,CW-4,1);continue}
+   const same=r!=refRow&&a==ref[c];
+   if(scheme=="cons"){const v=cons[c];g.fillStyle=P.d?`rgba(124,193,222,${(v-.3)*1.1})`:`rgba(31,95,122,${(v-.3)*.9})`;g.fillRect(x,y+1,CW,RH-2);g.fillStyle=v>.8?(P.d?"#0f151a":"#fff"):P.ink}
+   else if(scheme=="diff"){if(r==refRow||same){g.fillStyle=P.mute}else{const col=(RC[a]||[P.ink,P.ink])[P.d?1:0];g.fillStyle=col;g.globalAlpha=.85;g.fillRect(x,y+1,CW,RH-2);g.globalAlpha=1;g.fillStyle="#fff"}}
+   else g.fillStyle=(RC[a]||[P.ink,P.ink])[P.d?1:0];
+   g.fillText($("dots").checked&&same?"·":a,x+CW/2,y+RH/2+1)}});
+ const yc=TOP+vis.length*RH;g.fillStyle=P.line;g.fillRect(0,yc,W,1);
+ for(let c=c0;c<c1;c++){const v=cons[c],h=(CONS-6)*v;g.fillStyle=v==1?P.ink:P.mute;g.fillRect(X(c)+1,yc+CONS-2-h,CW-2,h)}
+ if(selCol>=c0&&selCol<c1){g.strokeStyle=P.ink;g.lineWidth=2;g.strokeRect(X(selCol)+1,RH,CW-2,H-RH-1)}
+ drawOv();
+}
+function drawOv(){
+ const P=pal(),W=ov.clientWidth,H=56,dpr=devicePixelRatio||1;ov.width=W*dpr;ov.height=H*dpr;const g=ov.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+ g.fillStyle=P.bg;g.fillRect(0,0,W,H);const s=W/L;
+ for(const d of dom){if(d.c0<0)continue;g.fillStyle=P.dom[d.k];g.fillRect(d.c0*s,4,Math.max(1,(d.c1-d.c0+1)*s),10)}
+ for(let c=0;c<L;c++){const v=cons[c];g.fillStyle=v==1?P.ink:P.mute;g.globalAlpha=v==1?.55:.35;const h=20*v;g.fillRect(c*s,38-h,Math.max(s,1),h)}g.globalAlpha=1;
+ const m=idOf(MAM),hu=refRow;if(m>=0&&!hidden.has(MAM))for(let c=0;c<L;c++)if(rows[m][c]!=rows[hu][c]){g.fillStyle=P.acc;g.fillRect(c*s,42,Math.max(s,1.5),10)}
+  const v0=sc.scrollLeft/CW*s,vw=sc.clientWidth/CW*s;g.strokeStyle=P.ink;g.lineWidth=1.5;g.strokeRect(v0+.75,1,Math.min(vw,W)-1.5,H-2);
+}
+function colAt(ev){const r=cv.getBoundingClientRect();return Math.floor((ev.clientX-r.left+sc.scrollLeft)/CW)}
+function rowAt(ev){const r=cv.getBoundingClientRect();const k=Math.floor((ev.clientY-r.top-TOP)/RH);return k>=0&&k<vis.length?vis[k]:-1}
+function lab(r,c){const a=rows[r][c];return a=="-"?"gap":a+posAt(r,c)}
+cv.addEventListener("mousemove",e=>{const c=colAt(e),r=rowAt(e);if(c<0||c>=L)return;
+ $("status").textContent=`Column ${c+1} · ${refName} ${lab(refRow,c)}`+(r>=0&&r!=refRow?` · ${seqs[r].name} ${lab(r,c)}`:"")+` · ${Math.round(cons[c]*100)}% share the commonest residue`+(dom.find(d=>c>=d.c0&&c<=d.c1)?` · ${dom.find(d=>c>=d.c0&&c<=d.c1).n}`:"")});
+cv.addEventListener("click",e=>{const c=colAt(e);if(c>=0&&c<L)select(c)});
+cv.addEventListener("keydown",e=>{if(e.key=="ArrowRight"||e.key=="ArrowLeft"){e.preventDefault();select(Math.max(0,Math.min(L-1,(selCol<0?Math.floor(sc.scrollLeft/CW):selCol)+(e.key=="ArrowRight"?1:-1))),true)}});
+function select(c,scroll){selCol=c;if(scroll)ensure(c);draw();
+ const P=pal();$("detailBox").innerHTML=`<h2 style="margin-top:18px">Column ${c+1}${dom.find(d=>c>=d.c0&&c<=d.c1)?" · "+esc(dom.find(d=>c>=d.c0&&c<=d.c1).n):""}</h2><div class="detail">`+vis.map(r=>{const a=rows[r][c];return`<div${seqs[r].mam?' style="color:var(--acc)"':""}><span>${esc(seqs[r].name)}</span><code style="color:${a=="-"?"inherit":(RC[a]||[P.ink,P.ink])[P.d?1:0]}">${a=="-"?"gap":esc(a)+posAt(r,c)}</code></div>`}).join("")+"</div>"}
+function ensure(c){const x=c*CW;if(x<sc.scrollLeft+CW*3||x>sc.scrollLeft+sc.clientWidth-CW*3)sc.scrollLeft=x-sc.clientWidth/2}
+sc.addEventListener("scroll",()=>requestAnimationFrame(draw),{passive:true});
+function ovJump(e){const r=ov.getBoundingClientRect(),c=(e.clientX-r.left)/r.width*L;sc.style.scrollBehavior="auto";sc.scrollLeft=c*CW-sc.clientWidth/2;sc.style.scrollBehavior=""}
+let drag=false;ov.addEventListener("pointerdown",e=>{drag=true;ov.setPointerCapture(e.pointerId);ovJump(e)});ov.addEventListener("pointermove",e=>{if(drag)ovJump(e)});ov.addEventListener("pointerup",()=>drag=false);
+ov.addEventListener("keydown",e=>{if(e.key=="ArrowRight")sc.scrollLeft+=sc.clientWidth*.8;if(e.key=="ArrowLeft")sc.scrollLeft-=sc.clientWidth*.8});
+const ro=new ResizeObserver(()=>{draw();drawTree()});ro.observe(sc);
+
+/* ---------- panels ---------- */
+function renderAll(){
+ $("names").innerHTML=`<div class="hd">${esc(refName)} numbering</div><div class="hd">Domains</div>`+vis.map(r=>`<div class="${seqs[r].mam?"mam":""} ${r==refRow?"ref":""}" title="${esc(seqs[r].sci||seqs[r].name)}">${esc(seqs[r].name)}${seqs[r].mam?" †":""}</div>`).join("")+`<div class="hd" style="height:${CONS}px;line-height:${CONS}px">Conservation</div>`;
+ $("refSel").innerHTML=vis.map(r=>`<option${r==refRow?" selected":""}>${esc(seqs[r].name)}</option>`).join("");
+ $("scheme").value=scheme;
+ const leg=scheme=="chem"?Object.entries({AILMFWV:"hydrophobic",KR:"positive",DE:"negative",NQST:"polar",C:"cysteine",G:"glycine",P:"proline",HY:"aromatic H, Y"}).map(([k,n])=>`<span><i style="background:${CH[k][dark()?1:0]}"></i>${k} ${n}</span>`).join(""):scheme=="diff"?"<span>Coloured cells differ from the reference row; grey letters match it.</span>":"<span>Darker cells: more species share the commonest residue in that column.</span>";
+ $("legend").innerHTML=leg+`<span><i style="background:${pal().dom[0]}"></i>ankyrin repeat</span><span><i style="background:${pal().dom[1]}"></i>transmembrane helix</span><span><i style="background:${pal().dom[2]}"></i>pore region</span><span><i style="background:${pal().dom[3]}"></i>TRP box</span><span><i style="background:${pal().acc}"></i>overview: mammoth differs from reference</span><span>† mammoth row: template plus your variants</span>`;
+ figs();elephants();matrix();drawTree();species();sources();draw();if(selCol>=0&&selCol<L)select(selCol);
+ const b=buildMam(),m=idOf(MAM);$("mamSum").textContent=fullMam?`Using a pasted sequence of ${mamSeq.length} residues.`:`${mamSeq.length} residues: ${tmpl} template with ${b.n} variant${b.n==1?"":"s"} applied. Identity to human ${pid(m,idOf("Human")).toFixed(1)}%, to African elephant ${pid(m,idOf("African elephant")).toFixed(1)}%, to Asian elephant ${pid(m,idOf("Asian elephant")).toFixed(1)}%.`;
+}
+function figs(){const m=idOf(MAM),h=idOf("Human"),lx=idOf("African elephant"),el=idOf("Asian elephant");let nd=0;for(let c=0;c<L;c++)if(rows[lx][c]!=rows[el][c])nd++;
+ const mam=vis.filter(i=>!["Chicken","Platypus"].includes(seqs[i].name));let full=0;for(let c=0;c<L;c++){const a=rows[mam[0]][c];if(a!="-"&&mam.every(i=>rows[i][c]==a))full++}
+ $("figs").innerHTML=`<div class="m"><b>${pid(m,h).toFixed(1)}%</b><span>Mammoth row identical to human</span></div><div><b>${nd}</b><span>Columns where African and Asian elephant differ</span></div><div><b>${Math.round(100*full/L)}%</b><span>Columns identical in every mammal shown</span></div><div><b>${vis.length} × ${L}</b><span>Sequences shown × alignment columns</span></div>`}
+function elephants(){const lx=idOf("African elephant"),el=idOf("Asian elephant"),m=idOf(MAM),t=idOf(tmpl),O=["Manatee","Aardvark","Tenrec","Human"].map(idOf);
+ let h=`<thead><tr><th>Column</th>${["Manatee","Aardvark","Tenrec","Human"].map(n=>`<th>${n}</th>`).join("")}<th>African</th><th>Asian</th><th class="l">Mammoth</th></tr></thead><tbody>`;let n=0;
+ for(let c=0;c<L;c++){const A=rows[lx][c],E=rows[el][c];if(A==E)continue;n++;const M=rows[m][c],tp=posAt(t,c);
+  const opts=[...new Set([A,E])].filter(x=>x!="-");const btn=fullMam||rows[t][c]=="-"||M=="-"?`<span class="note">${M=="-"?"gap":esc(M)}</span>`:opts.map(x=>`<button class="pick${x==M?" on":""}" data-c="${c}" data-r="${x}" aria-pressed="${x==M}">${esc(x)}</button>`).join(" ");
+  h+=`<tr><td><button class="x" data-go="${c}">${c+1}</button></td>${O.map(o=>`<td class="res">${esc(rows[o][c])}</td>`).join("")}<td class="res">${esc(A)}</td><td class="res">${esc(E)}</td><td class="l">${btn}</td></tr>`}
+ $("eleT").innerHTML=h+"</tbody>"+(n?"":"<tr><td>None</td></tr>")}
+$("eleT").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.go){const c=+b.dataset.go;select(c,true);$("sc").scrollIntoView({block:"center"});return}
+ const c=+b.dataset.c,x=b.dataset.r,t=idOf(tmpl),tr=rows[t][c],p=posAt(t,c);let toks=varTxt.split(/[\s,;]+/).filter(Boolean).filter(k=>!new RegExp(`^[A-Z]${p}[A-Z]$`,"i").test(k));if(x!=tr)toks.push(`${tr}${p}${x}`);
+ varTxt=toks.join(" ");$("vars").value=varTxt;store.set("vars",varTxt);applyMam()});
+function matrix(){const sh=vis.map(r=>seqs[r].name.replace("African elephant","Afr. eleph.").replace("Asian elephant","Asian eleph.").replace("Woolly mammoth","Mammoth"));
+ let h=`<thead><tr><th></th>${sh.map(s=>`<th style="writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;height:96px">${esc(s)}</th>`).join("")}</tr></thead><tbody>`;const P=pal();
+ vis.forEach((a,i)=>{h+=`<tr><th class="l"${seqs[a].mam?' style="color:var(--acc)"':""}>${esc(sh[i])}</th>`;vis.forEach(b=>{const v=a==b?100:pid(a,b),t=Math.max(0,Math.min(1,(v-60)/40));h+=`<td style="background:${P.d?`rgba(124,193,222,${t*.75})`:`rgba(31,95,122,${t*.8})`};color:${t>.55?(P.d?"#0f151a":"#fff"):"inherit"}">${a==b?"":v.toFixed(v>=99.95?0:1)}</td>`});h+="</tr>"});
+ $("mx").innerHTML=h+"</tbody>"}
+function drawTree(){const s=$("tree");if(!L||!vis.length)return;const W=s.clientWidth,H=s.clientHeight,P=pal();
+ let cl=vis.map(r=>({r,h:0,ix:[r]}));const d=(a,b)=>{let t=0;for(const x of a.ix)for(const y of b.ix)t+=100-pid(x,y);return t/(a.ix.length*b.ix.length)};
+ while(cl.length>1){let bi=0,bj=1,bd=1e9;for(let i=0;i<cl.length;i++)for(let j=i+1;j<cl.length;j++){const v=d(cl[i],cl[j]);if(v<bd){bd=v;bi=i;bj=j}}const n={a:cl[bi],b:cl[bj],h:bd/2,ix:cl[bi].ix.concat(cl[bj].ix)};cl=cl.filter((_,k)=>k!=bi&&k!=bj);cl.push(n)}
+ const root=cl[0],LW=Math.min(150,W*.4),sx=(W-LW-16)/Math.max(root.h,1e-6),dy=(H-20)/vis.length;let y=0,out="";
+ const pos=n=>{if(n.r!==undefined){n.y=10+dy*(y++)+dy/2;return}pos(n.a);pos(n.b);n.y=(n.a.y+n.b.y)/2};pos(root);
+ const X=h=>8+(root.h-h)*sx;
+ const walk=n=>{if(n.r!==undefined){const m=seqs[n.r].mam;out+=`<text x="${X(0)+6}" y="${n.y}" dominant-baseline="middle" font-size="13" fill="${m?P.acc:P.ink}" font-weight="${m?600:400}">${esc(seqs[n.r].name)}</text>`;return}
+  for(const c of[n.a,n.b]){out+=`<path d="M${X(n.h)} ${c.y}H${X(c.h)}" stroke="${P.mute}" fill="none"/>`;walk(c)}out+=`<path d="M${X(n.h)} ${n.a.y}V${n.b.y}" stroke="${P.mute}" fill="none"/>`};walk(root);
+ const sb=Math.pow(10,Math.floor(Math.log10(root.h||1)));out+=`<path d="M8 ${H-6}h${sb*sx}" stroke="${P.ink}"/><text x="${12+sb*sx}" y="${H-6}" font-size="12" fill="${P.mute}" dominant-baseline="middle">${sb}% difference</text>`;
+ s.innerHTML=out}
+const SETS={pAll:()=>[],pMam:()=>seqs.filter(s=>["Chicken","Platypus"].includes(s.name)).map(s=>s.name),pAfro:()=>seqs.filter(s=>!(s.grp=="Afrotheria"||s.name=="Human")).map(s=>s.name)};
+function species(){const G=[...new Set(seqs.map(s=>s.grp))];
+ $("spList").innerHTML=G.map(g=>`<div class="grp">${esc(g)}</div><div class="chips">`+seqs.map((s,i)=>s.grp!=g?"":`<span class="chk"><input type="checkbox" id="sp${i}" data-n="${esc(s.name)}"${hidden.has(s.name)?"":" checked"}><label for="sp${i}"${s.mam?' style="color:var(--acc);font-weight:600"':""}>${esc(s.name)}</label>${s.custom?`<button class="x" data-del="${esc(s.name)}" aria-label="Remove ${esc(s.name)}">Remove</button>`:""}</span>`).join("")+"</div>").join("")}
+$("spList").addEventListener("change",e=>{const n=e.target.dataset.n;if(!n)return;if(e.target.checked)hidden.delete(n);else{if(vis.length<=2){e.target.checked=true;return}hidden.add(n)}store.set("hidden",[...hidden]);afterAlign()});
+$("spList").addEventListener("click",e=>{const n=e.target.dataset&&e.target.dataset.del;if(!n)return;custom=custom.filter(c=>c.name!=n);store.set("custom",custom);realign()});
+for(const k in SETS)$(k).onclick=()=>{hidden=new Set(SETS[k]());store.set("hidden",[...hidden]);afterAlign()};
+function sources(){$("srcs").innerHTML=SP.map(s=>`<li>${esc(s.name)} (<i>${esc(s.sci)}</i>): <a href="https://www.ncbi.nlm.nih.gov/protein/${esc(s.acc)}">${esc(s.acc)}</a>, ${s.seq.length} aa</li>`).join("")}
+
+/* ---------- controls ---------- */
+$("scheme").onchange=e=>{scheme=e.target.value;store.set("scheme",scheme);renderAll()};
+$("refSel").onchange=e=>{refName=e.target.value;store.set("ref",refName);afterAlign()};
+$("dots").onchange=draw;
+$("jump").onchange=e=>{const c=colOfPos(refRow,+e.target.value);if(c>=0)select(c,true)};
+$("motif").oninput=e=>{motifCols=new Set();const v=e.target.value.trim().toUpperCase();if(v){let re;try{re=new RegExp(v,"g")}catch(x){draw();return}const raw=rows[refRow].replace(/-/g,"");let m,first=-1;while((m=re.exec(raw))&&m[0].length){for(let k=0;k<m[0].length;k++){const c=colOfPos(refRow,m.index+k+1);motifCols.add(c);if(first<0)first=c}}if(first>=0)ensure(first);$("status").textContent=motifCols.size?`Motif covers ${motifCols.size} columns in ${refName}`:"No match in the reference"}draw()};
+$("tmpl").value=tmpl;$("vars").value=varTxt;$("fullMam").value=fullMam;
+$("tmpl").onchange=e=>{tmpl=e.target.value;store.set("tmpl",tmpl);fullMam="";store.set("full","");$("fullMam").value="";applyMam()};
+$("applyV").onclick=()=>{varTxt=$("vars").value.trim();store.set("vars",varTxt);fullMam="";store.set("full","");$("fullMam").value="";applyMam()};
+$("clearV").onclick=()=>{varTxt="";$("vars").value="";store.set("vars","");fullMam="";store.set("full","");$("fullMam").value="";applyMam()};
+$("useFull").onclick=()=>{const s=$("fullMam").value.replace(/^>.*$/gm,"").replace(/[^A-Za-z]/g,"").toUpperCase();if(s.length<50){$("vwarn").textContent="That sequence is too short to align.";return}fullMam=s;store.set("full",s);applyMam()};
+function copy(t,msg){navigator.clipboard.writeText(t).then(()=>$("cpMsg").textContent=msg,()=>$("cpMsg").textContent="Copying was blocked by the browser.")}
+const nm=r=>seqs[r].name.replace(/\s+/g,"_")+(seqs[r].acc?"|"+seqs[r].acc:"");
+$("cpF").onclick=()=>copy(vis.map(r=>`>${nm(r)}\n${rows[r].match(/.{1,60}/g).join("\n")}`).join("\n"),"Aligned FASTA copied.");
+$("cpC").onclick=()=>{const w=Math.max(...vis.map(r=>nm(r).length))+2;let t="CLUSTAL multiple sequence alignment (TRPV2, progressive BLOSUM62)\n\n";for(let c=0;c<L;c+=60){for(const r of vis)t+=nm(r).padEnd(w)+rows[r].slice(c,c+60)+"\n";t+=" ".repeat(w)+[...rows[vis[0]].slice(c,c+60)].map((_,k)=>{const col=vis.map(r=>rows[r][c+k]);return col.every(a=>a==col[0]&&a!="-")?"*":" "}).join("")+"\n\n"}copy(t,"Clustal alignment copied.")};
+$("copyMam").onclick=()=>copy(`>Mammuthus_primigenius_TRPV2 ${fullMam?"pasted sequence":tmpl+" template; variants: "+(varTxt||"none")}\n${mamSeq.match(/.{1,60}/g).join("\n")}`,"Mammoth FASTA copied.");
+$("copyMam").addEventListener("click",()=>$("cpMsg").scrollIntoView({block:"nearest"}));
+$("addB").onclick=()=>{const t=$("addF").value,recs=t.split(/^>/m).filter(x=>x.trim()),add=[];
+ for(const r of recs){const lines=r.split("\n"),name=(lines[0].trim()||"Added "+(custom.length+add.length+1)).slice(0,40),s=lines.slice(1).join("").replace(/[^A-Za-z]/g,"").toUpperCase();if(s.length<50){$("addW").textContent=`${name}: too short or missing a header line.`;return}if(seqs.some(x=>x.name==name)||add.some(x=>x.name==name)){$("addW").textContent=`${name}: that name is already used.`;return}add.push({name,seq:s})}
+ if(!add.length){$("addW").textContent="Paste FASTA records starting with >name.";return}$("addW").textContent="";custom=custom.concat(add);store.set("custom",custom);$("addF").value="";realign()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",renderAll);
+new MutationObserver(()=>{if(L)renderAll()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+mamSeq=buildMam().seq;$("vwarn").textContent=buildMam().warn.join(" · ");realign();
+}
+</script>
+</body>
+</html>
