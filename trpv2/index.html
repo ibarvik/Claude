@@ -142,7 +142,7 @@ a{color:var(--ice)}
 
 <section class="band"><div class="wrap">
 <h2>Percent identity and similarity tree</h2>
-<p class="note">Identity is counted over columns where both sequences have a residue. The tree is UPGMA clustering of percent difference among the species shown: a guide to similarity, not a dated phylogeny.</p>
+<p class="note">Identity is counted over columns where both sequences have a residue. The tree is UPGMA clustering of percent difference among the species shown: a guide to similarity, not a dated phylogeny. Its leaf order sets the order of species everywhere on the page.</p>
 <div>
  <div class="scroll"><table class="mx" id="mx"></table></div>
  <div class="fig" id="treeFig"><svg id="tree" role="img" aria-label="UPGMA tree of TRPV2 similarity"></svg></div>
@@ -258,7 +258,9 @@ function applyMam(){
 /* ---------- derived ---------- */
 let vis=[],cons=[],dom=[],refRow=-1,csel=new Set(store.get("csel",[])),crows=[];
 function idOf(n){return seqs.findIndex(s=>s.name==n)}
-function pid(a,b){let s=0,t=0;const A=rows[a],B=rows[b];for(let c=0;c<L;c++){if(A[c]!="-"&&B[c]!="-"){t++;if(A[c]==B[c])s++}}return t?100*s/t:0}
+let PC=new Map(),RANK=[],TREE=null;
+function pid(a,b){if(a>b)[a,b]=[b,a];const k=a*1000+b;if(PC.has(k))return PC.get(k);const v=pid0(a,b);PC.set(k,v);return v}
+function pid0(a,b){let s=0,t=0;const A=rows[a],B=rows[b];for(let c=0;c<L;c++){if(A[c]!="-"&&B[c]!="-"){t++;if(A[c]==B[c])s++}}return t?100*s/t:0}
 function posAt(r,c){if(rows[r][c]=="-")return 0;let p=0;for(let k=0;k<=c;k++)if(rows[r][k]!="-")p++;return p}
 function colOfPos(r,p){let q=0;for(let c=0;c<L;c++)if(rows[r][c]!="-"&&++q==p)return c;return -1}
 function calcCons(){const s=vis.filter(i=>csel.has(seqs[i].name));crows=s.length>=2?s:vis;
@@ -269,8 +271,13 @@ function namesHTML(){return`<div class="hd">${esc(refName)} numbering</div><div 
 function toggleC(n){if(csel.has(n))csel.delete(n);else csel.add(n);store.set("csel",[...csel]);calcCons();$("names").innerHTML=namesHTML();draw();if(selCol>=0)select(selCol);const b=$("names").querySelector(`button[data-n="${CSS.escape(n)}"]`);if(b)b.focus()}
 $("names").addEventListener("click",e=>{const b=e.target.closest("button.nm");if(b)toggleC(b.dataset.n)});
 $("cbar").addEventListener("click",e=>{if(e.target.id=="cClr"){csel.clear();store.set("csel",[]);calcCons();$("names").innerHTML=namesHTML();draw();if(selCol>=0)select(selCol)}});
+function upgma(list,rank){let cl=list.map(r=>({r,h:0,ix:[r],m:rank?rank[r]:r}));const d=(a,b)=>{let t=0;for(const x of a.ix)for(const y of b.ix)t+=100-pid(x,y);return t/(a.ix.length*b.ix.length)};
+ while(cl.length>1){let bi=0,bj=1,bd=1e9;for(let i=0;i<cl.length;i++)for(let j=i+1;j<cl.length;j++){const v=d(cl[i],cl[j]);if(v<bd){bd=v;bi=i;bj=j}}
+  let A=cl[bi],B=cl[bj];if(B.m<A.m)[A,B]=[B,A];const n={a:A,b:B,h:bd/2,ix:A.ix.concat(B.ix),m:A.m};cl=cl.filter((_,k)=>k!=bi&&k!=bj);cl.push(n)}return cl[0]}
+function leaves(n,o=[]){if(n.r!==undefined)o.push(n.r);else{leaves(n.a,o);leaves(n.b,o)}return o}
 function afterAlign(){
- vis=seqs.map((s,i)=>i).filter(i=>!hidden.has(seqs[i].name));
+ PC=new Map();RANK=[];leaves(upgma(seqs.map((s,i)=>i))).forEach((r,k)=>RANK[r]=k);
+ TREE=upgma(seqs.map((s,i)=>i).filter(i=>!hidden.has(seqs[i].name)),RANK);vis=leaves(TREE);
  if(idOf(refName)<0||hidden.has(refName))refName=seqs[vis[0]].name;refRow=idOf(refName);
  calcCons();
  const h=idOf("Human"),D=[["ANK1",72,114,0],["ANK2",115,161,0],["ANK3",162,207,0],["ANK4",208,243,0],["ANK5",244,292,0],["ANK6",293,319,0],["S1",391,409,1],["S2",430,452,1],["S3",469,487,1],["S4",494,514,1],["S5",535,556,1],["Pore region",557,620,2],["S6",621,641,1]];
@@ -351,11 +358,12 @@ function renderAll(){
 function figs(){const m=idOf(M95),m9=idOf(M90),h=idOf("Human"),el=idOf("Asian elephant");let nd=0,n9=0;for(let c=0;c<L;c++){if(rows[m9][c]!=rows[el][c])n9++;if(rows[m][c]!=rows[el][c])nd++}
  const mam=vis.filter(i=>!["Chicken","Platypus"].includes(seqs[i].name)&&seqs[i].grp!="Added");let full=0;for(let c=0;c<L;c++){const a=rows[mam[0]][c];if(a!="-"&&mam.every(i=>rows[i][c]==a))full++}
  $("figs").innerHTML=`<div class="m"><b>${nd} / ${n9}</b><span>Mammoth changes from Asian elephant, 95% / 90% sets</span></div><div class="m"><b>${pid(m,h).toFixed(1)}%</b><span>Mammoth 95% identical to human</span></div><div><b>${Math.round(100*full/L)}%</b><span>Columns identical in every mammal shown</span></div><div><b>${vis.length} × ${L}</b><span>Sequences shown × alignment columns</span></div>`}
-function elephants(){const lx=idOf("African elephant"),el=idOf("Asian elephant"),m=idOf(MAM),f5=idOf(M95),f9=idOf(M90),t=idOf(tmpl),ON=["Manatee","Aardvark","Human"],O=ON.map(idOf);
- let h=`<thead><tr><th>Column</th>${ON.map(n=>`<th>${n}</th>`).join("")}<th>African</th><th>Asian</th><th>Mam. 95%</th><th>Mam. 90%</th><th class="l">Your edit</th></tr></thead><tbody>`;let n=0;
+function elephants(){const lx=idOf("African elephant"),el=idOf("Asian elephant"),m=idOf(MAM),f5=idOf(M95),f9=idOf(M90),t=idOf(tmpl);
+ const SH={"African elephant":"African","Asian elephant":"Asian",[M95]:"Mam. 95%",[M90]:"Mam. 90%"},cols=["Human","Aardvark","Manatee","African elephant","Asian elephant",M95,M90].map(idOf).filter(i=>i>=0).sort((a,b)=>RANK[a]-RANK[b]);
+ let h=`<thead><tr><th>Column</th>${cols.map(i=>`<th>${esc(SH[seqs[i].name]||seqs[i].name)}</th>`).join("")}<th class="l">Your edit</th></tr></thead><tbody>`;let n=0;
  for(let c=0;c<L;c++){const A=rows[lx][c],E=rows[el][c],F5=rows[f5][c],F9=rows[f9][c];if(A==E&&F5==E&&F9==E)continue;n++;const M=rows[m][c],mk=F5!=E||F9!=E;
   const opts=[...new Set([A,E,F5,F9])].filter(x=>x!="-");const btn=fullMam||rows[t][c]=="-"||M=="-"?`<span class="note">${M=="-"?"gap":esc(M)}</span>`:opts.map(x=>`<button class="pick${x==M?" on":""}" data-c="${c}" data-r="${x}" aria-pressed="${x==M}">${esc(x)}</button>`).join(" ");
-  h+=`<tr${mk?' style="background:var(--accbg)"':""}><td><button class="x" data-go="${c}">${c+1}</button></td>${O.map(o=>`<td class="res">${esc(rows[o][c])}</td>`).join("")}<td class="res">${esc(A)}</td><td class="res">${esc(E)}</td><td class="res"${F5!=E?' style="color:var(--acc)"':""}>${esc(F5)}${F5!=E?posAt(f5,c):""}</td><td class="res"${F9!=E?' style="color:var(--acc)"':""}>${esc(F9)}${F9!=E?posAt(f9,c):""}</td><td class="l">${btn}</td></tr>`}
+  h+=`<tr${mk?' style="background:var(--accbg)"':""}><td><button class="x" data-go="${c}">${c+1}</button></td>${cols.map(i=>{const a=rows[i][c],d=seqs[i].mamf&&a!=E;return`<td class="res"${d?' style="color:var(--acc)"':""}>${esc(a)}${d&&a!="-"?posAt(i,c):""}</td>`}).join("")}<td class="l">${btn}</td></tr>`}
  $("eleT").innerHTML=h+"</tbody>"+(n?"":"<tr><td>None</td></tr>")}
 $("eleT").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.go){const c=+b.dataset.go;select(c,true);$("sc").scrollIntoView({block:"center"});return}
  const c=+b.dataset.c,x=b.dataset.r,t=idOf(tmpl),tr=rows[t][c],p=posAt(t,c);let toks=varTxt.split(/[\s,;]+/).filter(Boolean).filter(k=>!new RegExp(`^[A-Z]${p}[A-Z]$`,"i").test(k));if(x!=tr)toks.push(`${tr}${p}${x}`);
@@ -365,9 +373,7 @@ function matrix(){const sh=vis.map(r=>seqs[r].name.replace("African elephant","A
  vis.forEach((a,i)=>{h+=`<tr><th class="l"${seqs[a].mam||seqs[a].mamf?' style="color:var(--acc)"':""}>${esc(sh[i])}</th>`;vis.forEach(b=>{const v=a==b?100:pid(a,b),t=Math.max(0,Math.min(1,(v-60)/40));h+=`<td style="background:${P.d?`rgba(124,193,222,${t*.75})`:`rgba(31,95,122,${t*.8})`};color:${t>.55?(P.d?"#0f151a":"#fff"):"inherit"}">${a==b?"":v.toFixed(v>=99.95?0:1)}</td>`});h+="</tr>"});
  $("mx").innerHTML=h+"</tbody>"}
 function drawTree(){const s=$("tree");if(!L||!vis.length)return;const W=s.clientWidth,H=s.clientHeight,P=pal();
- let cl=vis.map(r=>({r,h:0,ix:[r]}));const d=(a,b)=>{let t=0;for(const x of a.ix)for(const y of b.ix)t+=100-pid(x,y);return t/(a.ix.length*b.ix.length)};
- while(cl.length>1){let bi=0,bj=1,bd=1e9;for(let i=0;i<cl.length;i++)for(let j=i+1;j<cl.length;j++){const v=d(cl[i],cl[j]);if(v<bd){bd=v;bi=i;bj=j}}const n={a:cl[bi],b:cl[bj],h:bd/2,ix:cl[bi].ix.concat(cl[bj].ix)};cl=cl.filter((_,k)=>k!=bi&&k!=bj);cl.push(n)}
- const root=cl[0],LW=Math.min(150,W*.4),sx=(W-LW-16)/Math.max(root.h,1e-6),dy=(H-20)/vis.length;let y=0,out="";
+ const root=TREE,LW=Math.min(150,W*.4),sx=(W-LW-16)/Math.max(root.h,1e-6),dy=(H-20)/vis.length;let y=0,out="";
  const pos=n=>{if(n.r!==undefined){n.y=10+dy*(y++)+dy/2;return}pos(n.a);pos(n.b);n.y=(n.a.y+n.b.y)/2};pos(root);
  const X=h=>8+(root.h-h)*sx;
  const walk=n=>{if(n.r!==undefined){const m=seqs[n.r].mam||seqs[n.r].mamf;out+=`<text x="${X(0)+6}" y="${n.y}" dominant-baseline="middle" font-size="13" fill="${m?P.acc:P.ink}" font-weight="${m?600:400}">${esc(seqs[n.r].name)}</text>`;return}
@@ -375,8 +381,8 @@ function drawTree(){const s=$("tree");if(!L||!vis.length)return;const W=s.client
  const sb=Math.pow(10,Math.floor(Math.log10(root.h||1)));out+=`<path d="M8 ${H-6}h${sb*sx}" stroke="${P.ink}"/><text x="${12+sb*sx}" y="${H-6}" font-size="12" fill="${P.mute}" dominant-baseline="middle">${sb}% difference</text>`;
  s.innerHTML=out}
 const SETS={pAll:()=>[MAM],pMam:()=>seqs.filter(s=>["Chicken","Platypus",MAM].includes(s.name)).map(s=>s.name),pAfro:()=>seqs.filter(s=>!(s.grp=="Afrotheria"||s.name=="Human")||s.name==MAM).map(s=>s.name)};
-function species(){const G=[...new Set(seqs.map(s=>s.grp))];
- $("spList").innerHTML=G.map(g=>`<div class="grp">${esc(g)}</div><div class="chips">`+seqs.map((s,i)=>s.grp!=g?"":`<span class="chk"><input type="checkbox" id="sp${i}" data-n="${esc(s.name)}"${hidden.has(s.name)?"":" checked"}><label for="sp${i}"${s.mam||s.mamf?' style="color:var(--acc);font-weight:600"':""}>${esc(s.name)}</label>${s.custom?`<button class="x" data-del="${esc(s.name)}" aria-label="Remove ${esc(s.name)}">Remove</button>`:""}</span>`).join("")+"</div>").join("")}
+function species(){const ord=seqs.map((s,i)=>i).sort((a,b)=>RANK[a]-RANK[b]);
+ $("spList").innerHTML=`<div class="chips">`+ord.map(i=>{const s=seqs[i];return`<span class="chk"><input type="checkbox" id="sp${i}" data-n="${esc(s.name)}"${hidden.has(s.name)?"":" checked"}><label for="sp${i}"${s.mam||s.mamf?' style="color:var(--acc);font-weight:600"':""}>${esc(s.name)}</label>${s.custom?`<button class="x" data-del="${esc(s.name)}" aria-label="Remove ${esc(s.name)}">Remove</button>`:""}</span>`}).join("")+"</div>"}
 $("spList").addEventListener("change",e=>{const n=e.target.dataset.n;if(!n)return;if(e.target.checked)hidden.delete(n);else{if(vis.length<=2){e.target.checked=true;return}hidden.add(n)}store.set("hidden2",[...hidden]);afterAlign()});
 $("spList").addEventListener("click",e=>{const n=e.target.dataset&&e.target.dataset.del;if(!n)return;custom=custom.filter(c=>c.name!=n);store.set("custom",custom);realign()});
 for(const k in SETS)$(k).onclick=()=>{hidden=new Set(SETS[k]());store.set("hidden2",[...hidden]);afterAlign()};
