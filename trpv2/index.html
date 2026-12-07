@@ -226,7 +226,7 @@ function msa(seqs){
 
 /* ---------- state ---------- */
 const CW=12,RH=18,TOP=RH*2,CONS=26;document.documentElement.style.setProperty("--rh",RH+"px");
-let custom=store.get("custom",[]),hidden=new Set(store.get("hidden2",["Mammoth, your edit"])),tmpl=store.get("tmpl2","Woolly mammoth 95%"),varTxt=store.get("vars",""),fullMam=store.get("full","");
+let custom=store.get("custom",[]),hidden=new Set(store.get("hidden2",[]).concat("Mammoth, your edit")),tmpl="Woolly mammoth 95%",varTxt="",fullMam="";/* the edit always opens as an unedited copy of the 95% mammoth sequence */
 let seqs=[],rows=[],L=0,mamSeq="",selCol=-1,motifCols=new Set(),scheme=store.get("scheme","chem"),refName=store.get("ref","Human");
 const MAM="Mammoth, your edit",M95="Woolly mammoth 95%",M90="Woolly mammoth 90%";
 function allSeqs(){const out=[];for(const s of SP){out.push({name:s.name,sci:s.sci,grp:s.grp,acc:s.acc,seq:s.seq});if(s.name=="Asian elephant"){for(const [n,q] of [[M95,MAMSEQ.f95],[M90,MAMSEQ.f90]])out.push({name:n,sci:"Mammuthus primigenius",grp:"Afrotheria",acc:"",seq:q,mamf:1});out.push({name:MAM,sci:"Mammuthus primigenius (edited)",grp:"Afrotheria",acc:"",seq:mamSeq,mam:1})}}
