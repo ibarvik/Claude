@@ -57,7 +57,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 #cv{position:sticky;left:0;display:block;cursor:crosshair}
 .status{font:13px "IBM Plex Mono",monospace;padding:8px 12px;border-top:1px solid var(--line);color:var(--mute);min-height:38px;overflow-wrap:anywhere}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}
-.pdfbar{display:flex;flex-wrap:wrap;align-items:end;gap:8px 14px;margin-top:14px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.pdfbar b{flex-basis:100%;font-size:15px}.w3{width:120px}.cof{width:190px}.cof input{width:100%}
+.pdfbar{display:flex;flex-wrap:wrap;align-items:end;gap:8px 14px;margin-top:14px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.pdfbar b{flex-basis:100%;font-size:15px}.w3{width:120px}.cof{width:190px}.deep{margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}.pchip{min-height:34px;padding:0 8px;margin:2px;font:600 13px "IBM Plex Mono",monospace;border-radius:5px}.cof input{width:100%}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .detail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px;margin-top:12px;font-size:14px}
 .detail div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
@@ -168,6 +168,23 @@ a{color:var(--ice)}
 <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Most strongly covarying column pairs in this alignment</summary>
 <p class="note">Mutual information with average-product correction (MIp), over columns where at least two species differ. With fewer than 20 related sequences, shared ancestry produces most of these signals; treat them as leads, not evidence. Click a pair to analyse it.</p>
 <div class="scroll"><table id="topT"></table></div></details>
+<div class="deep">
+<h2>Family-wide view: the whole TRPV family</h2>
+<p class="note">Eighteen close relatives barely vary at most sites. This view uses 4,118 animal TRPV channels instead: vertebrate TRPV1–6 from RefSeq, one per gene and species, plus invertebrate TRPVs from UniProt. They are aligned on human TRPV2 numbering, so the residue numbers above apply. The page computes the residue-pair tables and the charge test below; the direct coupling analysis (DCA) and the structure distances were computed beforehand and load with the data.</p>
+<div class="row"><button class="pri" id="dLoad">Load family alignment (4.5 MB)</button><span class="note" id="dMsg" aria-live="polite" style="align-self:center"></span></div>
+<div id="dOut" hidden>
+ <div class="figs" id="dFigs"></div>
+ <h3 style="margin:22px 0 6px;font-size:18px">Residue pairs at the two sites, by subfamily</h3>
+ <p class="note">Share after down-weighting near-identical sequences (so 200 similar mammals do not outvote a few distant species), with the raw number of sequences in brackets. Green: opposite charges; red: same charge. Click a pair to list its species.</p>
+ <div class="scroll"><table id="dJoint"></table></div>
+ <div id="dSpecies" class="note" style="margin-top:8px"></div>
+ <div class="two" style="margin-top:18px">
+  <div><h3 style="margin:0 0 6px;font-size:18px">Strongest DCA partners of site A</h3><div class="scroll"><table id="dPA"></table></div></div>
+  <div><h3 style="margin:0 0 6px;font-size:18px">Strongest DCA partners of site B</h3><div class="scroll"><table id="dPB"></table></div></div>
+ </div>
+ <p class="note" id="dNote" style="margin-top:14px"></p>
+</div>
+</div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -417,7 +434,7 @@ function species(){const ord=seqs.map((s,i)=>i).sort((a,b)=>RANK[a]-RANK[b]);
 $("spList").addEventListener("change",e=>{const n=e.target.dataset.n;if(!n)return;if(e.target.checked)hidden.delete(n);else{if(vis.length<=2){e.target.checked=true;return}hidden.add(n)}store.set("hidden2",[...hidden]);afterAlign()});
 $("spList").addEventListener("click",e=>{const n=e.target.dataset&&e.target.dataset.del;if(!n)return;custom=custom.filter(c=>c.name!=n);store.set("custom",custom);realign()});
 for(const k in SETS)$(k).onclick=()=>{hidden=new Set(SETS[k]());store.set("hidden2",[...hidden]);afterAlign()};
-function sources(){$("srcs").innerHTML=`<li>Woolly mammoth (<i>Mammuthus primigenius</i>), 95% and 90% fixed: uploaded alignment, reference <a href="https://www.ncbi.nlm.nih.gov/nuccore/XM_049860452.1">XM_049860452.1</a>, ${MAMSEQ.f95.length} aa</li>`+SP.map(s=>`<li>${esc(s.name)} (<i>${esc(s.sci)}</i>): <a href="https://www.ncbi.nlm.nih.gov/protein/${esc(s.acc)}">${esc(s.acc)}</a>, ${s.seq.length} aa</li>`).join("")}
+function sources(){$("srcs").innerHTML=`<li>Family-wide view (deep.json): 4,118 sequences; RefSeq vertebrate TRPV1–6 and UniProt metazoan TRPV family members (InterPro IPR024862), aligned with MAFFT; mean-field DCA computed beforehand; distances from PDB 7YEP</li><li>Woolly mammoth (<i>Mammuthus primigenius</i>), 95% and 90% fixed: uploaded alignment, reference <a href="https://www.ncbi.nlm.nih.gov/nuccore/XM_049860452.1">XM_049860452.1</a>, ${MAMSEQ.f95.length} aa</li>`+SP.map(s=>`<li>${esc(s.name)} (<i>${esc(s.sci)}</i>): <a href="https://www.ncbi.nlm.nih.gov/protein/${esc(s.acc)}">${esc(s.acc)}</a>, ${s.seq.length} aa</li>`).join("")}
 
 /* ---------- controls ---------- */
 $("scheme").onchange=e=>{scheme=e.target.value;store.set("scheme",scheme);renderAll()};
@@ -545,7 +562,7 @@ function coevo(){if(!L)return;
  $("coT").innerHTML=`<thead><tr><th class="l">Species</th><th>Site A</th><th>Site B</th><th class="l">Pair</th></tr></thead><tbody>`+RO.map(r=>{const [k,txt]=pairKind(rows[r][cA],rows[r][cB]);return`<tr><td class="l"${seqs[r].mam||seqs[r].mamf?' style="color:var(--acc)"':""}>${esc(seqs[r].name)}</td><td class="res" style="color:${cc(rows[r][cA])}">${esc(lab(r,cA))}</td><td class="res" style="color:${cc(rows[r][cB])}">${esc(lab(r,cB))}</td><td class="l" style="color:${KC[k]}">${txt}</td></tr>`}).join("")+"</tbody>";
  const lost=R.filter(r=>pairKind(rows[r][cA],rows[r][cB])[0]!="sb"&&rows[r][cA]!="-"&&rows[r][cB]!="-");
  $("coNote").textContent=`Columns ${cA+1} and ${cB+1} (${refName} ${rA}${posAt(refRow,cA)||"-"} and ${rB}${posAt(refRow,cB)||"-"}). `+(chA.length+chB.length==0?"Neither site changed anywhere on the tree.":`Site A changed on ${chA.length} branch${chA.length==1?"":"es"} and site B on ${chB.length}; ${both} change${both==1?"":"s"} fall on the same branch. `)+(R.some(r=>!ok2.has(seqs[r].name))?`Added sequences are not on the species tree; they are listed last and left out of the change counts. `:"")+(lost.length&&nsb>=R.length/2?`No oppositely charged pair in: ${lost.map(r=>seqs[r].name).join(", ")}. Look in these species for a compensating charge at a nearby position before concluding that the bridge was lost. `:"")+`Small samples like this can show whether a pair is conserved, but they cannot prove co-evolution: deep-alignment methods (EVcouplings, GREMLIN) need hundreds of diverse homologues. Check the distance between the two side chains in a TRPV2 cryo-EM structure.`;
- CO={root,cA,cB};drawCT();
+ CO={root,cA,cB};drawCT();if(DEEP)deepAnalyse();
  const pairs=[];for(let i=0;i<V;i++)for(let j=i+1;j<V;j++){const v=mip(i,j);if(pairs.length<12||v>pairs[pairs.length-1].v){pairs.push({i,j,v});pairs.sort((x,y)=>y.v-x.v);if(pairs.length>12)pairs.pop()}}
  $("topT").innerHTML=`<thead><tr><th>Rank</th><th class="l">${esc(refName)} positions</th><th>Columns</th><th>MIp</th><th></th></tr></thead><tbody>`+pairs.map((q,k)=>{const a=varc[q.i],b=varc[q.j];return`<tr><td>${k+1}</td><td class="l res">${esc(lab(refRow,a))} · ${esc(lab(refRow,b))}</td><td>${a+1} · ${b+1}</td><td>${q.v.toFixed(3)}</td><td><button class="x" data-pa="${a}" data-pb="${b}">Analyse</button></td></tr>`}).join("")+"</tbody>";
 }
@@ -559,6 +576,48 @@ function drawCT(){const s=$("ctree");if(!CO||!CO.root){if(s)s.innerHTML="";retur
   else{const r=idOf(n.leaf),a=rows[r][CO.cA],b=rows[r][CO.cB],m=seqs[r].mam||seqs[r].mamf;
    o+=`<text x="${n.x+8}" y="${n.y}" dominant-baseline="middle" font-family="IBM Plex Mono,monospace" font-weight="600" font-size="13"><tspan fill="${cc(a)}">${esc(a)}</tspan><tspan fill="${P.mute}"> · </tspan><tspan fill="${cc(b)}">${esc(b)}</tspan></text><text x="${n.x+52}" y="${n.y}" dominant-baseline="middle" font-size="12.5" fill="${m?P.acc:P.ink}"${m?' font-weight="600"':""}>${esc(n.leaf)}</text>`}};walk(CO.root);
  o+=`<text x="10" y="${H-6}" font-size="11.5" fill="${P.mute}">${W<520?"Site A · site B; dots: changes":"Residues: site A · site B. Dots mark parsimony changes; blue + / red − charge."}</text>`;s.innerHTML=o}
+/* ---------- family-wide (deep) ---------- */
+let DEEP=null;
+function b64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+$("dLoad").onclick=async()=>{const msg=$("dMsg"),btn=$("dLoad");btn.disabled=true;
+ try{const r=await fetch("deep.json");if(!r.ok)throw new Error(r.status);const rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;msg.textContent=`Loading… ${(got/1e6).toFixed(1)} MB`}
+  const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}
+  const d=JSON.parse(new TextDecoder().decode(all));d.q=new Uint16Array(b64(d.dca).buffer);d.dd=b64(d.dist);delete d.dca;delete d.dist;DEEP=d;
+  msg.textContent=`${d.N.toLocaleString()} sequences, ${d.Neff} effective after weighting.`;btn.hidden=true;$("dOut").hidden=false;deepAnalyse()}
+ catch(e){msg.textContent="The family alignment could not be loaded ("+(e.message||e)+").";btn.disabled=false}};
+function tri(i,j,L){if(i>j)[i,j]=[j,i];return i*L-i*(i+1)/2+(j-i-1)}
+function dsc(i,j){const d=DEEP;return d.dcaLo+d.q[tri(i,j,d.L)]/65535*(d.dcaHi-d.dcaLo)}
+function ddist(i,j){const v=DEEP.dd[tri(i,j,DEEP.L)];return v==255?null:v}
+const chv=a=>"RK".includes(a)?1:"DE".includes(a)?-1:0;
+function deepAnalyse(){const d=DEEP;if(!d)return;const h=idOf("Human"),cA=colOf(site.A),cB=colOf(site.B);
+ if(cA<0||cB<0||rows[h][cA]=="-"||rows[h][cB]=="-"){$("dFigs").innerHTML="";$("dNote").textContent="The family view needs two positions that exist in human TRPV2.";return}
+ const i=posAt(h,cA)-1,j=posAt(h,cB)-1,R=d.rows,G=d.groups.length;
+ /* joint tables */
+ const tab=d.groups.map(()=>({W:0,n:0,p:{}}));let W=0,O=0;
+ for(const r of R){const a=r[5][i],b=r[5][j],t=tab[r[1]];t.W+=r[4];t.n++;W+=r[4];const k=a+b;t.p[k]=t.p[k]||{w:0,n:0};t.p[k].w+=r[4];t.p[k].n++;if(chv(a)*chv(b)==-1)O+=r[4]}
+ O/=W;let E=0;for(const t of tab){let pa=0,ma=0,pb=0,mb=0;for(const k in t.p){const w=t.p[k].w/t.W;if(chv(k[0])==1)pa+=w;if(chv(k[0])==-1)ma+=w;if(chv(k[1])==1)pb+=w;if(chv(k[1])==-1)mb+=w}E+=t.W/W*(pa*mb+ma*pb)}
+ /* permutations: global and within subfamily */
+ const A=R.map(r=>chv(r[5][i])),B=R.map(r=>chv(r[5][j])),w=R.map(r=>r[4]),idx=d.groups.map((_,g)=>R.map((r,k)=>r[1]==g?k:-1).filter(k=>k>=0));
+ const sh=a=>{for(let k=a.length-1;k>0;k--){const m=Math.floor(Math.random()*(k+1));[a[k],a[m]]=[a[m],a[k]]}return a};
+ let geG=0,geW=0;const T=500,Bp=new Array(B.length);
+ for(let t=0;t<T;t++){const g1=sh(B.slice());let s=0;for(let k=0;k<A.length;k++)if(A[k]*g1[k]==-1)s+=w[k];if(s/W>=O-1e-12)geG++;
+  for(const ix of idx){const vals=sh(ix.map(k=>B[k]));ix.forEach((k,m)=>Bp[k]=vals[m])}s=0;for(let k=0;k<A.length;k++)if(A[k]*Bp[k]==-1)s+=w[k];if(s/W>=O-1e-12)geW++}
+ const pG=(geG+1)/(T+1),pW=(geW+1)/(T+1);
+ /* DCA rank */
+ const L=d.L,me=dsc(i,j);let above=0,tot=0;for(let x=0;x<L;x++)for(let y=x+6;y<L;y++){tot++;if(dsc(x,y)>me)above++}
+ const dist=ddist(i,j),hu=d.human,fmt=p=>p<0.002?"< 0.002":p.toFixed(3);
+ const origins=tab.map((t,g)=>{let s=0;for(const k in t.p)if(chv(k[0])*chv(k[1])==-1)s+=t.p[k].w;return[g,s/t.W]}).filter(x=>x[1]>=0.1);
+ $("dFigs").innerHTML=`<div class="m"><b>${(100*O).toFixed(1)}% vs ${(100*E).toFixed(1)}%</b><span>Opposite-charge pairs observed vs expected if the sites were independent within each subfamily</span></div><div><b>p ${fmt(pW)}</b><span>Charges shuffled within each subfamily (${T} permutations); shuffled across the family: p ${fmt(pG)}</span></div><div><b>${origins.length}</b><span>Subfamilies where ≥10% of sequences carry an opposite-charge pair${origins.length?": "+origins.map(x=>esc(d.groups[x[0]])).join(", "):""}</span></div><div><b>top ${(100*(above+1)/tot).toFixed(1)}%</b><span>DCA rank of the pair among ${tot.toLocaleString()} pairs ≥ 6 apart${dist!=null?` · Cβ–Cβ ${dist} Å in mouse TRPV2 (7YEP)`:""}</span></div>`;
+ const P=pal(),KC={sb:"#2f9447",hb:"#b59a12",rep:"#c43131",one:P.mute,none:P.mute,gap:P.mute};
+ $("dJoint").innerHTML=`<thead><tr><th class="l">Subfamily</th><th>Sequences</th><th class="l">Pairs at ${esc(hu[i])}${i+1} · ${esc(hu[j])}${j+1}, by weighted share</th></tr></thead><tbody>`+tab.map((t,g)=>{if(!t.n)return"";const ps=Object.entries(t.p).sort((x,y)=>y[1].w-x[1].w).slice(0,8);
+  return`<tr><td class="l">${esc(d.groups[g])}</td><td>${t.n}</td><td class="l" style="white-space:normal">${ps.map(([k,v])=>{const kd=pairKind(k[0],k[1])[0];return`<button class="pchip" data-g="${g}" data-k="${esc(k)}" style="color:${KC[kd]}" title="${v.n} sequences">${esc(k[0])}·${esc(k[1])} ${Math.round(100*v.w/t.W)}% <span style="font-weight:400;opacity:.75">(${v.n})</span></button>`}).join("")}</td></tr>`}).join("")+"</tbody>";
+ $("dSpecies").textContent="";
+ const part=s=>{const o=[];for(let x=0;x<L;x++)if(Math.abs(x-s)>=3)o.push([x,dsc(s,x)]);o.sort((a,b)=>b[1]-a[1]);return`<thead><tr><th class="l">Partner</th><th>DCA</th><th>Cβ–Cβ, 7YEP</th></tr></thead><tbody>`+o.slice(0,8).map(([x,v])=>{const dd=ddist(s,x);return`<tr><td class="l res">${esc(hu[x])}${x+1}</td><td>${v.toFixed(2)}</td><td>${dd==null?"unresolved":dd+" Å"}${dd!=null&&dd<8?" · contact":""}</td></tr>`}).join("")+"</tbody>"};
+ $("dPA").innerHTML=part(i);$("dPB").innerHTML=part(j);
+ const bm=d.bench;$("dNote").textContent=`How far to trust the DCA here: of its 50 strongest pairs at least 6 residues apart, ${Math.round(bm["50"]*100)}% are real contacts (Cβ within 8 Å) in the mouse TRPV2 structure, against ${(bm.random*100).toFixed(1)}% for random pairs; for the top 100 it is ${Math.round(bm["100"]*100)}%. That is useful but far from definitive (effective sequences ${d.Neff} for ${L} positions). A family-wide DCA can only find couplings shared across subfamilies, so a pair that is specific to one subfamily, such as one present mainly in TRPV2, can rank low even when real; the charge test and the per-subfamily table address that case. Shuffling within subfamilies removes the signal that comes only from subfamilies differing as a whole. `+(i==368&&j==654?"For human R369–D655, published structures put the side chains 3.7–4.0 Å apart (mouse R366–D650 in 7XEO and 7YEP; rabbit R369–D653 in 6OO3), a salt bridge; in rat, where D became N655, R371 and N655 are 7–7.5 Å apart (8EKP, 9MKF).":"")}
+$("dJoint").addEventListener("click",e=>{const b=e.target.closest("button.pchip");if(!b||!DEEP)return;const g=+b.dataset.g,k=b.dataset.k,h=idOf("Human"),i=posAt(h,colOf(site.A))-1,j=posAt(h,colOf(site.B))-1;
+ const L=DEEP.rows.filter(r=>r[1]==g&&r[5][i]+r[5][j]==k),org=[...new Set(L.map(r=>r[2]))];$("dSpecies").textContent=`${DEEP.groups[g]} with ${k[0]}·${k[1]} (${L.length}): ${org.slice(0,40).join(", ")}${org.length>40?` and ${org.length-40} more`:""}.`});
 $("topT").addEventListener("click",e=>{const b=e.target.closest("button[data-pa]");if(!b)return;site={A:anchor(+b.dataset.pa),B:anchor(+b.dataset.pb)};store.set("sites",site);coevo();$("coevo").scrollIntoView({behavior:"smooth"})});
 $("sGo").onclick=()=>{const a=colOfPos(refRow,+$("sA").value),b=colOfPos(refRow,+$("sB").value);if(a<0||b<0){$("sW").textContent=`Enter residue numbers that exist in ${refName}.`;return}site={A:anchor(a),B:anchor(b)};store.set("sites",site);coevo()};
 $("sDef").onclick=()=>{site={A:{n:"Human",p:369},B:{n:"Human",p:655}};store.set("sites",site);coevo()};
