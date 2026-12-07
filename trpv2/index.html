@@ -85,7 +85,7 @@ td.l,th.l{text-align:left}
 .x{min-height:32px;padding:0 8px;font-size:13px}
 .src li{margin:3px 0;font-size:14px}
 a{color:var(--ice)}
-.wb{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}#eleT th,#eleT td{padding:4px 5px}
+.wb{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}#eleT th,#eleT td{padding:4px 5px}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
 .w1{width:150px}.w2{width:200px}.vl{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 @media(max-width:600px){.bar label.f{flex:1 1 140px;max-width:100%}.bar label.f>*{width:100%}}
@@ -135,7 +135,7 @@ a{color:var(--ice)}
 </div>
 <div class="card">
  <h2>Where elephants and mammoth disagree</h2>
- <p class="note">Every column where the African elephant, the Asian elephant or either mammoth sequence differ; mammoth changes are shaded. Outgroups hint at the ancestral residue. Click a residue in the last column to set it in your edited copy; the variant list fills in.</p>
+ <p class="note">Only the columns where a mammoth sequence has a residue that neither living elephant has. Outgroups hint at the ancestral residue. Click a residue in the last column to set it in your edited copy; the variant list fills in. The 17 columns where the two living elephants differ from each other are left out; the mammoth sequences, called on the Asian elephant reference, match it at all of them.</p>
  <div class="scroll"><table id="eleT"></table></div>
 </div>
 </div></section>
@@ -361,7 +361,7 @@ function figs(){const m=idOf(M95),m9=idOf(M90),h=idOf("Human"),el=idOf("Asian el
 function elephants(){const lx=idOf("African elephant"),el=idOf("Asian elephant"),m=idOf(MAM),f5=idOf(M95),f9=idOf(M90),t=idOf(tmpl);
  const SH={"African elephant":"African","Asian elephant":"Asian",[M95]:"Mam. 95%",[M90]:"Mam. 90%"},cols=["Human","Aardvark","Manatee","African elephant","Asian elephant",M95,M90].map(idOf).filter(i=>i>=0).sort((a,b)=>RANK[a]-RANK[b]);
  let h=`<thead><tr><th>Column</th>${cols.map(i=>`<th>${esc(SH[seqs[i].name]||seqs[i].name)}</th>`).join("")}<th class="l">Your edit</th></tr></thead><tbody>`;let n=0;
- for(let c=0;c<L;c++){const A=rows[lx][c],E=rows[el][c],F5=rows[f5][c],F9=rows[f9][c];if(A==E&&F5==E&&F9==E)continue;n++;const M=rows[m][c],mk=F5!=E||F9!=E;
+ for(let c=0;c<L;c++){const A=rows[lx][c],E=rows[el][c],F5=rows[f5][c],F9=rows[f9][c];if(!((F5!=A&&F5!=E)||(F9!=A&&F9!=E)))continue;n++;const M=rows[m][c],mk=false;
   const opts=[...new Set([A,E,F5,F9])].filter(x=>x!="-");const btn=fullMam||rows[t][c]=="-"||M=="-"?`<span class="note">${M=="-"?"gap":esc(M)}</span>`:opts.map(x=>`<button class="pick${x==M?" on":""}" data-c="${c}" data-r="${x}" aria-pressed="${x==M}">${esc(x)}</button>`).join(" ");
   h+=`<tr${mk?' style="background:var(--accbg)"':""}><td><button class="x" data-go="${c}">${c+1}</button></td>${cols.map(i=>{const a=rows[i][c],d=seqs[i].mamf&&a!=E;return`<td class="res"${d?' style="color:var(--acc)"':""}>${esc(a)}${d&&a!="-"?posAt(i,c):""}</td>`}).join("")}<td class="l">${btn}</td></tr>`}
  $("eleT").innerHTML=h+"</tbody>"+(n?"":"<tr><td>None</td></tr>")}
