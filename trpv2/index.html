@@ -57,7 +57,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 #cv{position:sticky;left:0;display:block;cursor:crosshair}
 .status{font:13px "IBM Plex Mono",monospace;padding:8px 12px;border-top:1px solid var(--line);color:var(--mute);min-height:38px;overflow-wrap:anywhere}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}
-.pdfbar{display:flex;flex-wrap:wrap;align-items:end;gap:8px 14px;margin-top:14px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.pdfbar b{flex-basis:100%;font-size:15px}.w3{width:120px}
+.pdfbar{display:flex;flex-wrap:wrap;align-items:end;gap:8px 14px;margin-top:14px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.pdfbar b{flex-basis:100%;font-size:15px}.w3{width:120px}.cof{width:190px}.cof input{width:100%}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .detail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px;margin-top:12px;font-size:14px}
 .detail div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
@@ -148,6 +148,26 @@ a{color:var(--ice)}
  <p class="note">Only the columns where a mammoth sequence has a residue that neither living elephant has. Outgroups hint at the ancestral residue. Click a residue in the last column to set it in your edited copy; the variant list fills in. The 17 columns where the two living elephants differ from each other are left out; the mammoth sequences, called on the Asian elephant reference, match it at all of them.</p>
  <div class="scroll"><table id="eleT"></table></div>
 </div>
+</div></section>
+
+<section class="band" id="coevo"><div class="wrap">
+<h2>Do two sites co-evolve?</h2>
+<p class="note">Pick two positions, for example a suspected salt bridge, by number or with “Use as site A / B” under any clicked column. The tree is the accepted species tree, not the similarity tree. Changes on its branches are rebuilt by parsimony (Fitch), so you can see whether the sites changed together, one after the other, or never.</p>
+<div class="bar">
+ <label class="f cof"><span>Site A, <span class="refLbl">Human</span> numbering</span><input id="sA" type="number" min="1" inputmode="numeric"></label>
+ <label class="f cof"><span>Site B, <span class="refLbl">Human</span> numbering</span><input id="sB" type="number" min="1" inputmode="numeric"></label>
+ <button id="sGo" class="pri">Analyse pair</button>
+ <button id="sDef">Human R369 and D655</button>
+</div>
+<div class="warn" id="sW"></div>
+<div class="figs" id="coFigs"></div>
+<div class="two" style="margin-top:18px">
+ <div><div class="scroll"><table id="coT"></table></div><p class="note" id="coNote" style="margin-top:12px"></p></div>
+ <div class="fig" id="ctFig" style="min-height:520px;margin-top:0"><svg id="ctree" role="img" aria-label="Species tree with the residues at both sites and reconstructed changes"></svg></div>
+</div>
+<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Most strongly covarying column pairs in this alignment</summary>
+<p class="note">Mutual information with average-product correction (MIp), over columns where at least two species differ. With fewer than 20 related sequences, shared ancestry produces most of these signals; treat them as leads, not evidence. Click a pair to analyse it.</p>
+<div class="scroll"><table id="topT"></table></div></details>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -347,13 +367,14 @@ cv.addEventListener("mousemove",e=>{const c=colAt(e),r=rowAt(e);if(c<0||c>=L)ret
 cv.addEventListener("click",e=>{const c=colAt(e);if(c>=0&&c<L)select(c)});
 cv.addEventListener("keydown",e=>{if(e.key=="ArrowRight"||e.key=="ArrowLeft"){e.preventDefault();select(Math.max(0,Math.min(L-1,(selCol<0?Math.floor(sc.scrollLeft/CW):selCol)+(e.key=="ArrowRight"?1:-1))),true)}});
 function select(c,scroll){selCol=c;if(scroll)ensure(c);draw();
- const P=pal();$("detailBox").innerHTML=`<h2 style="margin-top:18px">Column ${c+1}${dom.find(d=>c>=d.c0&&c<=d.c1)?" · "+esc(dom.find(d=>c>=d.c0&&c<=d.c1).n):""}</h2><div class="detail">`+vis.map(r=>{const a=rows[r][c];return`<div${seqs[r].mam||seqs[r].mamf?' style="color:var(--acc)"':""}><span>${esc(seqs[r].name)}</span><code style="color:${a=="-"?"inherit":(RC[a]||[P.ink,P.ink])[P.d?1:0]}">${a=="-"?"gap":esc(a)+posAt(r,c)}</code></div>`}).join("")+"</div>"}
+ const P=pal();$("detailBox").innerHTML=`<h2 style="margin-top:18px">Column ${c+1}${dom.find(d=>c>=d.c0&&c<=d.c1)?" · "+esc(dom.find(d=>c>=d.c0&&c<=d.c1).n):""}</h2><div class="detail">`+vis.map(r=>{const a=rows[r][c];return`<div${seqs[r].mam||seqs[r].mamf?' style="color:var(--acc)"':""}><span>${esc(seqs[r].name)}</span><code style="color:${a=="-"?"inherit":(RC[a]||[P.ink,P.ink])[P.d?1:0]}">${a=="-"?"gap":esc(a)+posAt(r,c)}</code></div>`}).join("")+`</div><div class="row"><button data-set="A">Use as site A</button><button data-set="B">Use as site B</button></div>`}
+$("detailBox").addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.set;if(!k||selCol<0)return;site[k]=anchor(selCol);store.set("sites",site);coevo();$("coevo").scrollIntoView({behavior:"smooth"})});
 function ensure(c){const x=c*CW;if(x<sc.scrollLeft+CW*3||x>sc.scrollLeft+sc.clientWidth-CW*3)sc.scrollLeft=x-sc.clientWidth/2}
 sc.addEventListener("scroll",()=>requestAnimationFrame(draw),{passive:true});
 function ovJump(e){const r=ov.getBoundingClientRect(),c=(e.clientX-r.left)/r.width*L;sc.style.scrollBehavior="auto";sc.scrollLeft=c*CW-sc.clientWidth/2;sc.style.scrollBehavior=""}
 let drag=false;ov.addEventListener("pointerdown",e=>{drag=true;ov.setPointerCapture(e.pointerId);ovJump(e)});ov.addEventListener("pointermove",e=>{if(drag)ovJump(e)});ov.addEventListener("pointerup",()=>drag=false);
 ov.addEventListener("keydown",e=>{if(e.key=="ArrowRight")sc.scrollLeft+=sc.clientWidth*.8;if(e.key=="ArrowLeft")sc.scrollLeft-=sc.clientWidth*.8});
-const ro=new ResizeObserver(()=>{draw();drawTree()});ro.observe(sc);
+const ro=new ResizeObserver(()=>{draw();drawTree();drawCT()});ro.observe(sc);
 
 /* ---------- panels ---------- */
 function renderAll(){
@@ -362,7 +383,7 @@ function renderAll(){
  $("scheme").value=scheme;
  const leg=scheme=="chem"?Object.entries({AILMFWV:"hydrophobic",KR:"positive",DE:"negative",NQST:"polar",C:"cysteine",G:"glycine",P:"proline",HY:"aromatic H, Y"}).map(([k,n])=>`<span><i style="background:${CH[k][dark()?1:0]}"></i>${k} ${n}</span>`).join(""):scheme=="diff"?"<span>Coloured cells differ from the reference row; grey letters match it.</span>":"<span>Darker cells: more species share the commonest residue in that column.</span>";
  $("legend").innerHTML=leg+`<span><i style="background:${pal().dom[0]}"></i>ankyrin repeat</span><span><i style="background:${pal().dom[1]}"></i>transmembrane helix</span><span><i style="background:${pal().dom[2]}"></i>pore region</span><span><i style="background:${pal().dom[3]}"></i>TRP box</span><span><i style="background:${pal().acc}"></i>overview: mammoth 95% differs from reference</span><span>† your edited mammoth copy, hidden until you add variants</span>`;
- figs();elephants();matrix();drawTree();species();sources();draw();if(selCol>=0&&selCol<L)select(selCol);
+ figs();elephants();matrix();drawTree();coevo();species();sources();draw();if(selCol>=0&&selCol<L)select(selCol);
  const b=buildMam(),m=idOf(MAM);$("mamSum").textContent=fullMam?`Your edit uses a pasted sequence of ${mamSeq.length} residues.`:`Your edit: ${mamSeq.length} residues, ${tmpl} with ${b.n} variant${b.n==1?"":"s"}${hidden.has(MAM)?" (row hidden until you add variants)":""}. Identity to human ${pid(m,idOf("Human")).toFixed(1)}%, to Asian elephant ${pid(m,idOf("Asian elephant")).toFixed(1)}%, to mammoth 95% ${pid(m,idOf(M95)).toFixed(1)}%.`;
 }
 function figs(){const m=idOf(M95),m9=idOf(M90),h=idOf("Human"),el=idOf("Asian elephant");let nd=0,n9=0;for(let c=0;c<L;c++){if(rows[m9][c]!=rows[el][c])n9++;if(rows[m][c]!=rows[el][c])nd++}
@@ -474,6 +495,73 @@ $("pdfB").onclick=async()=>{const msg=$("pdfMsg"),btn=$("pdfB");btn.disabled=tru
   await dl.save({filename:`TRPV2_alignment_A4_${$("pOri").value=="l"?"landscape":"portrait"}.pdf`,data:blob});msg.textContent=`Saved: ${pages} A4 page${pages==1?"":"s"}.`}
  catch(e){msg.textContent=e&&e.code=="declined"?"Download cancelled.":e&&e.code=="rate_limited"?"A download prompt is already open; try again in a moment.":e&&e.message=="load"?"The PDF library could not load; check your connection.":"The PDF could not be saved here ("+(e&&(e.code||e.message)||"error")+")."}
  finally{btn.disabled=false}};
+/* ---------- co-evolution ---------- */
+const SPT=[[[[[["Human","Chimpanzee"],[["Mouse","Rat"],"Rabbit"]],[["Cow","Pig"],["Horse","Dog"]]],[["Tenrec","Aardvark"],["Manatee",["African elephant",["Asian elephant",["Woolly mammoth 95%",["Woolly mammoth 90%","Mammoth, your edit"]]]]]]],"Platypus"],"Chicken"];
+let site=store.get("sites",{A:{n:"Human",p:369},B:{n:"Human",p:655}}),CO=null;
+function anchor(c){const h=idOf("Human");if(rows[h][c]!="-")return{n:"Human",p:posAt(h,c)};const r=vis.find(i=>rows[i][c]!="-");return{n:seqs[r].name,p:posAt(r,c)}}
+function colOf(a){const r=idOf(a.n);return r<0?-1:colOfPos(r,a.p)}
+const chg=a=>"RK".includes(a)?"+":a=="H"?"h":"DE".includes(a)?"−":a=="-"?"gap":"0";
+function pairKind(a,b){const x=chg(a),y=chg(b);if(x=="gap"||y=="gap")return["gap","missing"];
+ if((x=="+"&&y=="−")||(x=="−"&&y=="+"))return["sb","salt bridge possible"];if((x=="h"&&y=="−")||(x=="−"&&y=="h"))return["hb","possible if His is protonated"];
+ if(x==y&&(x=="+"||x=="−"))return["rep","same charge, repulsive"];if(x=="0"&&y=="0")return["none","neither charged"];return["one","only one charged"]}
+function prune(n,ok){if(typeof n=="string")return ok.has(n)?n:null;const k=n.map(c=>prune(c,ok)).filter(Boolean);return k.length==0?null:k.length==1?k[0]:k}
+function fitch(n,st){/* returns node object with sets; st: name->residue */
+ if(typeof n=="string"){const a=st[n];return{leaf:n,set:a&&a!="-"?new Set([a]):null}}
+ const ch=n.map(c=>fitch(c,st)),sets=ch.map(c=>c.set).filter(Boolean);let s=null;
+ if(sets.length){const inter=[...sets[0]].filter(x=>sets.every(S=>S.has(x)));s=new Set(inter.length?inter:sets.flatMap(S=>[...S]))}
+ return{ch,set:s}}
+function assign(nd,parent,out,tag){const pick=nd.set?(parent&&nd.set.has(parent)?parent:[...nd.set].sort()[0]):parent;nd[tag]=pick;
+ if(parent&&pick&&pick!=parent)out.push({node:nd,from:parent,to:pick});if(nd.ch)for(const c of nd.ch)assign(c,pick,out,tag);return out}
+function mi(ca,cb,R){const n=R.length,pa={},pb={},pab={};for(const r of R){const a=rows[r][ca],b=rows[r][cb];pa[a]=(pa[a]||0)+1;pb[b]=(pb[b]||0)+1;pab[a+b]=(pab[a+b]||0)+1}
+ let m=0;for(const k in pab){const p=pab[k]/n;m+=p*Math.log(p/((pa[k[0]]/n)*(pb[k[1]]/n)))}return m}
+function coevo(){if(!L)return;
+ document.querySelectorAll(".refLbl").forEach(e=>e.textContent=refName);
+ const cA=colOf(site.A),cB=colOf(site.B);
+ const show=c=>{if(c<0)return"";const p=posAt(refRow,c);return p||""};$("sA").value=show(cA);$("sB").value=show(cB);
+ if(cA<0||cB<0||cA==cB){$("sW").textContent="Choose two different positions.";return}
+ $("sW").textContent=(rows[refRow][cA]=="-"||rows[refRow][cB]=="-")?`${refName} has a gap at one site; numbers shown are blank there.`:"";
+ const R=vis,ok=new Set(R.map(r=>seqs[r].name)),tree=prune(SPT,ok),ok2=new Set(JSON.stringify(tree||[]).match(/"[^"]+"/g)?.map(x=>JSON.parse(x))||[]),st={};for(const r of R){st[seqs[r].name]=rows[r][cA]+rows[r][cB]}
+ const sa={},sb={};for(const k in st){sa[k]=st[k][0];sb[k]=st[k][1]}
+ let chA=[],chB=[],root=null;if(tree&&typeof tree!="string"){const fa=fitch(tree,sa),fb=fitch(tree,sb);chA=assign(fa,null,[],"a");chB=assign(fb,null,[],"b");
+  const merge=(x,y)=>{x.b=y.b;x.chB=chB.filter(c=>c.node===y);x.chA=chA.filter(c=>c.node===x);if(x.ch)x.ch.forEach((c,i)=>merge(c,y.ch[i]))};merge(fa,fb);root=fa}
+ const both=root?chA.filter(c=>chB.some(d=>d.node===c.node)).length:0;
+ /* stats over visible rows */
+ const varc=[];for(let c=0;c<L;c++){const s=new Set();for(const r of R)if(rows[r][c]!="-")s.add(rows[r][c]);if(s.size>1)varc.push(c)}
+ const V=varc.length,M=new Float32Array(V*V),mean=new Float64Array(V);let tot=0,np=0;
+ for(let i=0;i<V;i++)for(let j=i+1;j<V;j++){const v=mi(varc[i],varc[j],R);M[i*V+j]=M[j*V+i]=v;mean[i]+=v;mean[j]+=v;tot+=v;np++}
+ for(let i=0;i<V;i++)mean[i]/=Math.max(1,V-1);tot/=Math.max(1,np);
+ const mip=(i,j)=>M[i*V+j]-(tot?mean[i]*mean[j]/tot:0);
+ const iA=varc.indexOf(cA),iB=varc.indexOf(cB);let pct=null,val=null,mraw=mi(cA,cB,R),perm=null;
+ if(iA>=0&&iB>=0){val=mip(iA,iB);let below=0;for(let i=0;i<V;i++)for(let j=i+1;j<V;j++)if(mip(i,j)<val)below++;pct=100*below/np;
+  const bcol=R.map(r=>rows[r][cB]);let ge=0;const T=2000;for(let k=0;k<T;k++){const s=bcol.slice();for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]]}
+   const pa={},pb={},pab={},n=R.length;R.forEach((r,q)=>{const a=rows[r][cA],b=s[q];pa[a]=(pa[a]||0)+1;pb[b]=(pb[b]||0)+1;pab[a+b]=(pab[a+b]||0)+1});let m=0;for(const kk in pab){const p=pab[kk]/n;m+=p*Math.log(p/((pa[kk[0]]/n)*(pb[kk[1]]/n)))}if(m>=mraw-1e-12)ge++}perm=(ge+1)/(T+1)}
+ const kinds=R.map(r=>pairKind(rows[r][cA],rows[r][cB])[0]),nsb=kinds.filter(k=>k=="sb").length;
+ const lab=(r,c)=>{const a=rows[r][c];return a=="-"?"gap":a+posAt(r,c)};
+ const rA=rows[refRow][cA],rB=rows[refRow][cB];
+ $("coFigs").innerHTML=`<div><b>${nsb} of ${R.length}</b><span>Sequences with an oppositely charged pair (R/K with D/E)</span></div><div><b>${chA.length} / ${chB.length}</b><span>Reconstructed changes at site A / site B on the species tree</span></div><div><b>${both}</b><span>Branches where both sites changed together</span></div><div><b>${val==null?"invariant":pct.toFixed(0)+"th"}</b><span>${val==null?"One site is identical in every sequence, so covariation cannot be measured":`Percentile of this pair's MIp among ${np.toLocaleString()} pairs; permutation p = ${perm.toFixed(3)}`}</span></div>`;
+ const P=pal(),cc=a=>({"+":P.d?"#7aa5ff":"#2f5fc4","h":P.d?"#59cfd5":"#178f95","−":P.d?"#ff7b7b":"#c43131"})[chg(a)]||"inherit";
+ const KC={sb:"#2f9447",hb:"#b59a12",rep:"#c43131",one:P.mute,none:P.mute,gap:P.mute};
+ const RO=tree?(function lv(n,o){if(typeof n=="string")o.push(idOf(n));else n.forEach(c=>lv(c,o));return o})(tree,[]).concat(R.filter(r=>!ok2.has(seqs[r].name))):R;
+ $("coT").innerHTML=`<thead><tr><th class="l">Species</th><th>Site A</th><th>Site B</th><th class="l">Pair</th></tr></thead><tbody>`+RO.map(r=>{const [k,txt]=pairKind(rows[r][cA],rows[r][cB]);return`<tr><td class="l"${seqs[r].mam||seqs[r].mamf?' style="color:var(--acc)"':""}>${esc(seqs[r].name)}</td><td class="res" style="color:${cc(rows[r][cA])}">${esc(lab(r,cA))}</td><td class="res" style="color:${cc(rows[r][cB])}">${esc(lab(r,cB))}</td><td class="l" style="color:${KC[k]}">${txt}</td></tr>`}).join("")+"</tbody>";
+ const lost=R.filter(r=>pairKind(rows[r][cA],rows[r][cB])[0]!="sb"&&rows[r][cA]!="-"&&rows[r][cB]!="-");
+ $("coNote").textContent=`Columns ${cA+1} and ${cB+1} (${refName} ${rA}${posAt(refRow,cA)||"-"} and ${rB}${posAt(refRow,cB)||"-"}). `+(chA.length+chB.length==0?"Neither site changed anywhere on the tree.":`Site A changed on ${chA.length} branch${chA.length==1?"":"es"} and site B on ${chB.length}; ${both} change${both==1?"":"s"} fall on the same branch. `)+(R.some(r=>!ok2.has(seqs[r].name))?`Added sequences are not on the species tree; they are listed last and left out of the change counts. `:"")+(lost.length&&nsb>=R.length/2?`No oppositely charged pair in: ${lost.map(r=>seqs[r].name).join(", ")}. Look in these species for a compensating charge at a nearby position before concluding that the bridge was lost. `:"")+`Small samples like this can show whether a pair is conserved, but they cannot prove co-evolution: deep-alignment methods (EVcouplings, GREMLIN) need hundreds of diverse homologues. Check the distance between the two side chains in a TRPV2 cryo-EM structure.`;
+ CO={root,cA,cB};drawCT();
+ const pairs=[];for(let i=0;i<V;i++)for(let j=i+1;j<V;j++){const v=mip(i,j);if(pairs.length<12||v>pairs[pairs.length-1].v){pairs.push({i,j,v});pairs.sort((x,y)=>y.v-x.v);if(pairs.length>12)pairs.pop()}}
+ $("topT").innerHTML=`<thead><tr><th>Rank</th><th class="l">${esc(refName)} positions</th><th>Columns</th><th>MIp</th><th></th></tr></thead><tbody>`+pairs.map((q,k)=>{const a=varc[q.i],b=varc[q.j];return`<tr><td>${k+1}</td><td class="l res">${esc(lab(refRow,a))} · ${esc(lab(refRow,b))}</td><td>${a+1} · ${b+1}</td><td>${q.v.toFixed(3)}</td><td><button class="x" data-pa="${a}" data-pb="${b}">Analyse</button></td></tr>`}).join("")+"</tbody>";
+}
+function drawCT(){const s=$("ctree");if(!CO||!CO.root){if(s)s.innerHTML="";return}const W=s.clientWidth,H=s.clientHeight,P=pal();
+ const leaves=[];const depth=n=>n.leaf?0:1+Math.max(...n.ch.map(depth));const D=depth(CO.root);
+ const LW=Math.min(190,W*.45),dx=(W-LW-20)/Math.max(D,1);let k=0;const nL=(function c(n){return n.leaf?1:n.ch.reduce((a,x)=>a+c(x),0)})(CO.root),dy=(H-24)/nL;
+ const lay=(n,d)=>{n.x=10+d*dx;if(n.leaf){n.y=12+dy*(k++)+dy/2;n.x=10+D*dx;return}n.ch.forEach(c=>lay(c,d+1));n.y=(n.ch[0].y+n.ch[n.ch.length-1].y)/2};lay(CO.root,0);
+ const cc=a=>({"+":P.d?"#7aa5ff":"#2f5fc4","h":P.d?"#59cfd5":"#178f95","−":P.d?"#ff7b7b":"#c43131"})[chg(a)]||P.mute;let o="";
+ const walk=n=>{if(n.ch){o+=`<path d="M${n.x} ${n.ch[0].y}V${n.ch[n.ch.length-1].y}" stroke="${P.mute}" fill="none"/>`;for(const c of n.ch){o+=`<path d="M${n.x} ${c.y}H${c.x}" stroke="${P.mute}" fill="none"/>`;
+   const ev=[...(c.chA||[]).map(e=>["A",e]),...(c.chB||[]).map(e=>["B",e])];ev.forEach(([w,e],i)=>{const tx=`${w} ${e.from}→${e.to}`,mx=(n.x+c.x)/2;o+=`<circle cx="${mx}" cy="${c.y}" r="3.5" fill="${w=="A"?P.acc:(P.d?"#7cc1de":"#1f5f7a")}"/><text x="${mx}" y="${c.y-6-i*11}" font-size="10.5" text-anchor="middle" fill="${w=="A"?P.acc:(P.d?"#7cc1de":"#1f5f7a")}" font-weight="600">${esc(tx)}</text>`});walk(c)}}
+  else{const r=idOf(n.leaf),a=rows[r][CO.cA],b=rows[r][CO.cB],m=seqs[r].mam||seqs[r].mamf;
+   o+=`<text x="${n.x+8}" y="${n.y}" dominant-baseline="middle" font-family="IBM Plex Mono,monospace" font-weight="600" font-size="13"><tspan fill="${cc(a)}">${esc(a)}</tspan><tspan fill="${P.mute}"> · </tspan><tspan fill="${cc(b)}">${esc(b)}</tspan></text><text x="${n.x+52}" y="${n.y}" dominant-baseline="middle" font-size="12.5" fill="${m?P.acc:P.ink}"${m?' font-weight="600"':""}>${esc(n.leaf)}</text>`}};walk(CO.root);
+ o+=`<text x="10" y="${H-6}" font-size="11.5" fill="${P.mute}">${W<520?"Site A · site B; dots: changes":"Residues: site A · site B. Dots mark parsimony changes; blue + / red − charge."}</text>`;s.innerHTML=o}
+$("topT").addEventListener("click",e=>{const b=e.target.closest("button[data-pa]");if(!b)return;site={A:anchor(+b.dataset.pa),B:anchor(+b.dataset.pb)};store.set("sites",site);coevo();$("coevo").scrollIntoView({behavior:"smooth"})});
+$("sGo").onclick=()=>{const a=colOfPos(refRow,+$("sA").value),b=colOfPos(refRow,+$("sB").value);if(a<0||b<0){$("sW").textContent=`Enter residue numbers that exist in ${refName}.`;return}site={A:anchor(a),B:anchor(b)};store.set("sites",site);coevo()};
+$("sDef").onclick=()=>{site={A:{n:"Human",p:369},B:{n:"Human",p:655}};store.set("sites",site);coevo()};
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",renderAll);
 new MutationObserver(()=>{if(L)renderAll()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
