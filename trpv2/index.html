@@ -57,6 +57,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 #cv{position:sticky;left:0;display:block;cursor:crosshair}
 .status{font:13px "IBM Plex Mono",monospace;padding:8px 12px;border-top:1px solid var(--line);color:var(--mute);min-height:38px;overflow-wrap:anywhere}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.pdfbar{display:flex;flex-wrap:wrap;align-items:end;gap:8px 14px;margin-top:14px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.pdfbar b{flex-basis:100%;font-size:15px}.w3{width:120px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .detail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 16px;margin-top:12px;font-size:14px}
 .detail div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
@@ -114,6 +115,15 @@ a{color:var(--ice)}
  <div class="status" id="status">Click a column to inspect it. Scroll sideways, or click the overview strip above.</div>
 </div>
 <div class="legend" id="legend"></div>
+<div class="pdfbar">
+ <b>A4 PDF of the alignment</b>
+ <label class="f">Page<select id="pOri"><option value="p">Portrait, 60 per line</option><option value="l">Landscape, 100 per line</option></select></label>
+ <label class="f">Colour<select id="pCol"><option value="chem">Chemistry</option><option value="diff">Differences from reference</option><option value="bw">Black and white</option></select></label>
+ <label class="f">From reference residue<input id="pFrom" type="number" min="1" inputmode="numeric" placeholder="1" class="w3"></label>
+ <label class="f">To<input id="pTo" type="number" min="1" inputmode="numeric" placeholder="end" class="w3"></label>
+ <button class="pri" id="pdfB">Download A4 PDF</button>
+ <span class="note" id="pdfMsg" aria-live="polite">Uses the species, order, reference and conservation set shown above.</span>
+</div>
 <div id="detailBox"></div>
 </div></section>
 
@@ -408,6 +418,62 @@ $("copyMam").addEventListener("click",()=>$("cpMsg").scrollIntoView({block:"near
 $("addB").onclick=()=>{const t=$("addF").value,recs=t.split(/^>/m).filter(x=>x.trim()),add=[];
  for(const r of recs){const lines=r.split("\n"),name=(lines[0].trim()||"Added "+(custom.length+add.length+1)).slice(0,40),s=lines.slice(1).join("").replace(/[^A-Za-z]/g,"").toUpperCase();if(s.length<50){$("addW").textContent=`${name}: too short or missing a header line.`;return}if(seqs.some(x=>x.name==name)||add.some(x=>x.name==name)){$("addW").textContent=`${name}: that name is already used.`;return}add.push({name,seq:s})}
  if(!add.length){$("addW").textContent="Paste FASTA records starting with >name.";return}$("addW").textContent="";custom=custom.concat(add);store.set("custom",custom);$("addF").value="";realign()};
+/* ---------- A4 PDF ---------- */
+const dlP=(window.claude&&claude.use)?claude.use("downloads").catch(()=>null):Promise.resolve(null);
+function loadPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/jspdf@3.0.4/dist/jspdf.umd.min.js";s.onload=ok;s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function buildPDF(){
+ const ori=$("pOri").value,mode=$("pCol").value,{jsPDF}=window.jspdf,doc=new jsPDF({orientation:ori=="l"?"landscape":"portrait",unit:"mm",format:"a4"});
+ const PW=doc.internal.pageSize.getWidth(),PH=doc.internal.pageSize.getHeight(),M=12,per=ori=="l"?100:60,CWm=2,GAP=1.2,RHm=3.6,NW=36,X0=M+NW;
+ const f=+$("pFrom").value,to=+$("pTo").value,last=rows[refRow].replace(/-/g,"").length;
+ let c0=f>=1?colOfPos(refRow,Math.min(f,last)):0,c1=to>=1?colOfPos(refRow,Math.min(to,last)):L-1;if(c0<0)c0=0;if(c1<0)c1=L-1;if(c1<c0)[c0,c1]=[c1,c0];
+ const pre=vis.map(r=>{const a=new Int32Array(L);let n=0;for(let c=0;c<L;c++){if(rows[r][c]!="-")n++;a[c]=n}return a});
+ const xOf=k=>X0+k*CWm+Math.floor(k/10)*GAP,hex=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
+ const DC=[[201,219,229],[31,95,122],[217,207,232],[155,90,28]],ACC=[155,90,28];
+ let y=M;
+ doc.setFont("helvetica","bold");doc.setFontSize(15);doc.setTextColor(18,32,41);doc.text("TRPV2 multiple sequence alignment",M,y+5);y+=10;
+ doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(70,85,95);
+ const info=[`${vis.length} sequences in similarity-tree order · reference ${refName} · columns ${c0+1}-${c1+1} of ${L} (${refName} residues ${pre[vis.indexOf(refRow)][c0]||1}-${pre[vis.indexOf(refRow)][c1]}) · generated ${today()}`,
+  `Conservation bars from ${crows===vis?"all sequences shown":crows.length+" selected: "+crows.map(r=>seqs[r].name).join(", ")}. Colour: ${({chem:"residue chemistry",diff:"differences from "+refName+" (dots = identical)",bw:"black and white; shaded columns identical in the conservation set"})[mode]}.`,
+  "Sequences: NCBI RefSeq; woolly mammoth 95% and 90% fixed calls on Asian elephant XM_049860452.1 (user-supplied alignment). Domains from UniProt Q9Y5S1 (human). Progressive alignment, BLOSUM62."];
+ for(const l of info){const w=doc.splitTextToSize(l,PW-2*M);doc.text(w,M,y+3);y+=w.length*3.6}
+ y+=1;let lx=M;doc.setFontSize(7.5);
+ for(const [k,n] of [[0,"ankyrin repeat"],[1,"transmembrane helix"],[2,"pore region"],[3,"TRP box"]]){doc.setFillColor(...DC[k]);doc.rect(lx,y,4,2.4,"F");doc.setTextColor(70,85,95);doc.text(n,lx+5,y+2);lx+=7+doc.getTextWidth(n)}
+ if(mode=="chem")for(const k in CH){doc.setTextColor(...hex(CH[k][0]));doc.setFont("courier","bold");doc.text(k,lx,y+2);lx+=doc.getTextWidth(k)+3}
+ y+=7;
+ const blockH=4+3.2+vis.length*RHm+4+5;
+ for(let s=c0;s<=c1;s+=per){const e=Math.min(c1,s+per-1),n=e-s+1;
+  if(y+blockH>PH-M-6){doc.addPage();y=M}
+  doc.setFont("courier","normal");doc.setFontSize(6.5);doc.setTextColor(120,135,145);
+  for(let k=0;k<n;k++){const c=s+k;if(rows[refRow][c]!="-"){const pp=pre[vis.indexOf(refRow)][c];if(pp%10==0)doc.text(String(pp),xOf(k)+CWm/2,y+2.5,{align:"center"})}}
+  y+=4;
+  for(const d of dom){if(d.c0<0||d.c1<s||d.c0>e)continue;const a=Math.max(d.c0,s)-s,b=Math.min(d.c1,e)-s,xa=xOf(a),xb=xOf(b)+CWm;doc.setFillColor(...DC[d.k]);doc.rect(xa,y,xb-xa,2.4,"F");
+   doc.setFont("helvetica","bold");doc.setFontSize(5.5);if(doc.getTextWidth(d.n)<xb-xa-1){doc.setTextColor(...(d.k==1||d.k==3?[255,255,255]:[18,32,41]));doc.text(d.n,(xa+xb)/2,y+1.85,{align:"center"})}}
+  y+=3.2;
+  if(mode=="bw"){doc.setFillColor(222,226,229);for(let k=0;k<n;k++)if(cons[s+k]==1)doc.rect(xOf(k),y,CWm,vis.length*RHm,"F")}
+  vis.forEach((r,i)=>{const yy=y+i*RHm,row=rows[r],mm=seqs[r].mam||seqs[r].mamf;
+   doc.setFont("helvetica",mm||r==refRow?"bold":"normal");doc.setFontSize(7);doc.setTextColor(...(mm?ACC:[18,32,41]));doc.text(seqs[r].name.slice(0,24),M,yy+2.5);
+   doc.setFont("courier","bold");doc.setFontSize(8);
+   for(let k=0;k<n;k++){const c=s+k,a=row[c],x=xOf(k);
+    if(a=="-"){doc.setTextColor(185,195,200);doc.text("-",x+CWm/2,yy+2.6,{align:"center"});continue}
+    const same=r!=refRow&&a==rows[refRow][c];
+    if(mode=="chem"){doc.setTextColor(...hex((RC[a]||["#122029"])[0]));doc.text(a,x+CWm/2,yy+2.6,{align:"center"})}
+    else if(mode=="diff"){if(r==refRow){doc.setTextColor(18,32,41);doc.text(a,x+CWm/2,yy+2.6,{align:"center"})}else if(same){doc.setTextColor(150,160,168);doc.text(".",x+CWm/2,yy+2.6,{align:"center"})}else{doc.setFillColor(...hex((RC[a]||["#122029"])[0]));doc.rect(x,yy+.2,CWm,RHm-.4,"F");doc.setTextColor(255,255,255);doc.text(a,x+CWm/2,yy+2.6,{align:"center"})}}
+    else{doc.setTextColor(18,32,41);doc.text(a,x+CWm/2,yy+2.6,{align:"center"})}}
+   doc.setFont("courier","normal");doc.setFontSize(6.5);doc.setTextColor(120,135,145);doc.text(String(pre[i][e]),xOf(n-1)+CWm+2,yy+2.5)});
+  y+=vis.length*RHm+.6;
+  for(let k=0;k<n;k++){const v=cons[s+k],h=3.2*v;doc.setFillColor(...(v==1?[18,32,41]:[160,170,176]));if(h>0)doc.rect(xOf(k)+.2,y+3.4-h,CWm-.4,h,"F")}
+  doc.setFont("helvetica","normal");doc.setFontSize(6);doc.setTextColor(120,135,145);doc.text("conservation",M,y+2.8);
+  y+=4+5}
+ const N=doc.getNumberOfPages();for(let i=1;i<=N;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(7);doc.setTextColor(120,135,145);doc.text("TRPV2 alignment incl. woolly mammoth",M,PH-7);doc.text(`page ${i} of ${N}`,PW-M,PH-7,{align:"right"})}
+ return{blob:doc.output("blob"),pages:N};
+}
+$("pdfB").onclick=async()=>{const msg=$("pdfMsg"),btn=$("pdfB");btn.disabled=true;msg.textContent="Preparing PDF…";
+ try{const dl=await dlP;if(!dl){msg.textContent="Downloads are not available in this view. Open the artifact on claude.ai to save the PDF.";return}
+  await loadPDF();const {blob,pages}=buildPDF();msg.textContent=`PDF ready: ${pages} page${pages==1?"":"s"}. Confirm the download.`;
+  await dl.save({filename:`TRPV2_alignment_A4_${$("pOri").value=="l"?"landscape":"portrait"}.pdf`,data:blob});msg.textContent=`Saved: ${pages} A4 page${pages==1?"":"s"}.`}
+ catch(e){msg.textContent=e&&e.code=="declined"?"Download cancelled.":e&&e.code=="rate_limited"?"A download prompt is already open; try again in a moment.":e&&e.message=="load"?"The PDF library could not load; check your connection.":"The PDF could not be saved here ("+(e&&(e.code||e.message)||"error")+")."}
+ finally{btn.disabled=false}};
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",renderAll);
 new MutationObserver(()=>{if(L)renderAll()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
